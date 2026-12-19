@@ -201,7 +201,7 @@
   /* hero stats */
   .stats { display: flex; gap: 48px; margin: 0 0 46px; }
   .stats b { display: block; font-size: 22px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; }
-  .stats span { font: 12px var(--mono); color: var(--faint); }
+  .stats span { font: 12px var(--mono); color: var(--faint); white-space: nowrap; }
   .stats code { color: var(--dim); }
 
   /* text beside a picture */
@@ -286,8 +286,8 @@
       <p class="tagline"><b>Your own box.</b> <span>No model provider sees your data.</span></p>
       <p class="lede"><strong>t5m</strong> brings up a GPU box and an agent sandbox that are yours alone. Build on it with the OpenAI SDK, or code on it with <a class="u" href="https://smartloop.ai/docent/">Docent</a>, our agent, out of the box.</p>
       <div class="stats">
-        <div><b>GPU</b><span>A100, L4 or T4 · yours alone</span></div>
-        <div><b>CPU</b><span>2 vCPU sandbox · always on</span></div>
+        <div><b>GPU</b><span>A100, L4 or T4</span></div>
+        <div><b>CPU</b><span>2 vCPU, always on</span></div>
         <div><b>Models</b><span>pre-installed</span></div>
       </div>
       <div class="install">
