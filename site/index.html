@@ -63,11 +63,11 @@
 
   /* hero */
   .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; min-height: 700px; padding: 24px 0 64px; }
-  .hero > div:first-child { position: relative; z-index: 1; justify-self: start; }
+  .hero > div:first-child { position: relative; z-index: 1; }
   .hero h1 { font-size: clamp(42px, 5.8vw, 72px); line-height: 1.04; letter-spacing: -0.035em; font-weight: 650; margin: 18px 0 22px; }
   .hero h1 span { color: var(--dim); }
   .hero h1 .l2 { color: inherit; }
-  @media (min-width: 901px) { .hero h1 { font-size: clamp(42px, 4.9vw, 62px); } .hero h1 .l2 { white-space: nowrap; } .hero .globe-wrap { right: -16%; width: min(740px, 58vw); } }
+  @media (min-width: 901px) { .hero > div:first-child { justify-self: start; } .hero h1 { font-size: clamp(42px, 4.9vw, 62px); } .hero h1 .l2 { white-space: nowrap; } .hero .globe-wrap { right: -16%; width: min(740px, 58vw); } }
   .hero h1 .neo { font-style: normal; color: var(--luxor); text-shadow: 0 0 36px rgba(255,197,71,.35); }
   .tagline { white-space: nowrap; font-size: clamp(16px, 1.6vw, 20px); font-weight: 560; letter-spacing: -0.02em; line-height: 1.5; padding-left: 4px; margin: -4px 0 26px; }
   .tagline > span { color: var(--dim); margin-left: .35em; }
@@ -257,6 +257,7 @@
   @media (max-width: 560px) {
     .wrap { padding: 0 20px; }
     nav .links .hide-sm { display: none; }
+    .tagline { white-space: normal; }
     .grid { grid-template-columns: 1fr; }
     .steps { grid-template-columns: repeat(2, 1fr); }
     .step:nth-child(even) { border-right: 0; }
@@ -288,7 +289,7 @@
       <div class="stats">
         <div><b>GPU</b><span>A100, L4 or T4</span></div>
         <div><b>CPU</b><span>2 vCPU, always on</span></div>
-        <div><b>Models</b><span>pre-installed</span></div>
+        <div><b>Ready</b><span>Smartloop framework installed</span></div>
       </div>
       <div class="install">
         <span class="p">$</span><code>brew install smartloop-labs/tap/tapetum</code>
