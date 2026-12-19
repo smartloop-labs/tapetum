@@ -178,6 +178,17 @@ export function modelState(m: Model): { text: string; tone: "ok" | "info" | "dim
 
 const ACCESS: Record<string, string> = { free: "free", free_login: "free (login)", pro: "pro", internal: "internal" };
 
+/**
+ * A model's access, as the box's user sees it. tapetum is already logged in on
+ * a paid box, so a login or pro model it can use is "included", not an upsell;
+ * the catalog's own tier shows only when the agent says it is out of reach.
+ */
+export function access(m: Model): string {
+  const level = m.access_level ?? "";
+  if ((level === "pro" || level === "free_login") && m.is_accessible !== false) return "included";
+  return ACCESS[level] ?? m.access_level ?? "-";
+}
+
 export function params(m: Model): string {
   if (m.param_size_b == null) return "-";
   const b = (v: number) => (v >= 10 ? v.toFixed(0) : v.toFixed(1).replace(/\.0$/, ""));
@@ -199,7 +210,7 @@ export function modelRow(m: Model): string[] {
     type,
     params(m),
     ctx(m.n_ctx ?? m.context_length),
-    ACCESS[m.access_level ?? ""] ?? m.access_level ?? "-",
+    access(m),
     modelState(m).text,
     (m.capabilities ?? []).join(",") || "-",
   ];
@@ -256,7 +267,7 @@ export function describeModel(m: Model): [string, string][] {
     ["Enabled", yes(m.enabled)],
     ["Recommended", yes(m.recommended)],
     ["", ""],
-    ["Access", ACCESS[m.access_level ?? ""] ?? m.access_level ?? "-"],
+    ["Access", access(m)],
     ["Accessible", yes(m.is_accessible)],
     ["", ""],
     ["Parameters", m.param_size_b == null ? "-" : `${m.param_size_estimated ? "~" : ""}${m.param_size_b}B`],

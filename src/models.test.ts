@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   columnWidths, completion, describeModel, filterRows, joinModels, layoutRow, logMatchesModel,
-  modelRow, modelState, params, parseCommand, type Model,
+  access, modelRow, modelState, params, parseCommand, type Model,
 } from "./models.js";
 
 const qwen: Model = {
@@ -31,6 +31,15 @@ test("a model's state and row", () => {
   assert.deepEqual(modelRow(qwen), ["qwen3-27b *", "local", "27B", "32K", "free", "available", "reasoning,vision"]);
   assert.equal(params({ ...qwen, param_size_b: 30, active_param_size_b: 3, param_size_estimated: true }), "~30B/3A");
   assert.equal(params({ ...qwen, param_size_b: 1.5 }), "1.5B");
+});
+
+test("a paid box's pro and login models are included, not upsold", () => {
+  const cloud: Model = { ...qwen, type: "remote", access_level: "pro" };
+  assert.equal(access(cloud), "included");
+  assert.equal(access({ ...cloud, access_level: "free_login" }), "included");
+  assert.equal(access({ ...cloud, is_accessible: false }), "pro"); // out of reach: name the tier
+  assert.equal(access(qwen), "free");
+  assert.equal(modelRow(cloud)[4], "included");
 });
 
 test("filter matches any cell, case ignored; ! inverts", () => {
