@@ -29,7 +29,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, readFileSync, unwatchFile, watchFile } from "node:fs";
 import { join } from "node:path";
-import { api, deviceLogin, getSandbox, healthy, newUrl, openSandbox, type DeviceCode } from "./cloud.js";
+import { api, deviceLogin, getSandbox, healthy, newUrl, openSandbox, share, type DeviceCode } from "./cloud.js";
 import { cellWidth, clean, newLines, readable, width } from "./loglines.js";
 import { splitKeys } from "./keys.js";
 import {
@@ -75,7 +75,7 @@ let wrap = true;
 /** The newest output line of the running command, shown in the header. */
 let cmdLine = "";
 
-let sandbox = { id: "-", status: "checking...", progress: "", url: "", address: "", open: false };
+let sandbox = { id: "-", status: "checking...", progress: "", url: "", address: "", ready: false, share: "", open: false };
 let box = { plan: "-", status: "-", gpu: "" };
 let proxy = "checking...";
 let signedOut = false;
@@ -91,8 +91,8 @@ async function sampleSandbox(): Promise<void> {
   try {
     const cur = await getSandbox();
     signedOut = false;
-    if (!cur) { sandbox = { id: "-", status: "none", progress: "", url: "", address: "", open: false }; box = { plan: "-", status: "-", gpu: box.gpu }; return; }
-    const next = { id: cur.sandbox.id, status: cur.sandbox.status, progress: cur.sandbox.progress ?? cur.sandbox.error ?? "", url: cur.sandbox.preview_url ?? "", address: cur.sandbox.url ?? "", open: cur.sandbox.open === true };
+    if (!cur) { sandbox = { id: "-", status: "none", progress: "", url: "", address: "", ready: false, share: "", open: false }; box = { plan: "-", status: "-", gpu: box.gpu }; return; }
+    const next = { id: cur.sandbox.id, status: cur.sandbox.status, progress: cur.sandbox.progress ?? cur.sandbox.error ?? "", url: cur.sandbox.preview_url ?? "", address: cur.sandbox.url ?? "", ready: cur.sandbox.url_ready !== false, share: cur.sandbox.share_url ?? "", open: cur.sandbox.open === true };
     const nextBox = { plan: cur.box?.plan ?? cur.sandbox.plan ?? "-", status: cur.box?.status ?? "-", gpu: box.gpu };
     // Every change of state goes to the logs too, so what happened stays
     // readable after the header has moved on.
@@ -196,7 +196,7 @@ function preparingLogs(): string | undefined {
 }
 
 // ---------------------------------------------------------------- up steps
-/** Stages of `tapetum up`, each entered when its boot-log output first names it. */
+/** Stages of `t5m up`, each entered when its boot-log output first names it. */
 const STAGES: { title: string; marks: RegExp }[] = [
   { title: "sign-in", marks: /sign in|Signed in/i },
   { title: "sandbox", marks: /Requesting your agent sandbox|Waking your agent sandbox|Starting the sandbox|Waiting for the sandbox/ },
@@ -650,16 +650,16 @@ function askDown(): void {
   confirming = true;
 }
 
-/** Let the Remote URL answer without the agent token, or need it again. */
+/** Let the sandbox's direct URL answer without the agent token, or need it again. */
 async function setOpen(open: boolean): Promise<void> {
-  flash = open ? "opening the Remote URL…" : "closing the Remote URL…";
+  flash = open ? "opening the direct URL…" : "closing the direct URL…";
   render();
   try {
     const r = await openSandbox(open);
     sandbox.open = r.open;
-    if (!open) log("[tapetum] ✔ Remote URL closed: it needs the agent token again");
-    else log(`[tapetum] ✔ Remote URL ${r.applied ? "open" : "opens at the next start"}: no agent token needed (anyone with the address can use your agent; :close closes it)`);
-    flash = open ? "Remote URL open" : "Remote URL closed";
+    if (!open) log("[tapetum] ✔ direct URL closed: it needs the agent token again");
+    else log(`[tapetum] ✔ direct URL ${r.applied ? "open" : "opens at the next start"}: no agent token needed (anyone with the address can use your agent; :close closes it)`);
+    flash = open ? "direct URL open" : "direct URL closed";
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     log(`[tapetum] ✘ ${open ? "open" : "close"}: ${msg}`);
@@ -668,19 +668,20 @@ async function setOpen(open: boolean): Promise<void> {
   render();
 }
 
-/**
- * The link to share is the sandbox's own address, <hash>.smartloop.ai: the
- * same at every up, no token. :share shows it; :unshare makes a new one, so
- * whoever had the old one is cut off (as :newurl does).
- */
-function shareLink(off: boolean): void {
-  if (off) { void newAddress(); return; }
-  if (!sandbox.address) {
-    flash = sandbox.status === "none" ? "no sandbox: u starts one" : "no address yet: the sandbox gets one as it starts";
-    return;
+/** Make (or replace), or turn off, the share link; it shows in the header. */
+async function shareLink(off: boolean): Promise<void> {
+  try {
+    const url = await share(off);
+    sandbox.share = url ?? "";
+    if (url) log(`[tapetum] ✔ share link: ${url} (anyone with it can use your agent, billed to you; :share again replaces it, :unshare turns it off)`);
+    else log("[tapetum] share link turned off");
+    flash = url ? "share link made: in the header" : "share link off";
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    log(`[tapetum] ✘ share: ${msg}`);
+    flash = `share: ${msg}`;
   }
-  log(`[tapetum] ✔ share: ${sandbox.address} (anyone with it can use your agent, billed to you; :unshare or :newurl gives a new one and cuts the old off)`);
-  flash = `share: ${sandbox.address}`;
+  render();
 }
 
 /** A new address for the sandbox; the old one stops answering. */
@@ -727,7 +728,7 @@ function exec(cmd: Command | undefined): void {
       break;
     case "signin": void signAgentIn(); break;
     case "share":
-      shareLink(cmd.off);
+      void shareLink(cmd.off);
       break;
     case "newurl":
       void newAddress();
@@ -1003,12 +1004,14 @@ function header(W: number): string[] {
     // token), and in the cloud, where a call needs the agent token.
     L("API", fg(S.value, `http://localhost:${PORT}`) + "  " + (proxy.startsWith("up") ? fg(S.ok, proxy) : fg(sandbox.status === "running" ? S.bad : S.off, proxy))),
     // The account's own address (<hash>.smartloop.ai, no token, from any
-    // machine); until it has one, the sandbox's preview URL, which needs the
-    // agent token (the local proxy adds it) unless opened. The URL is the
-    // link to share (:share).
-    sandbox.address
-      ? L("URL", fg(S.value, sandbox.address))
-      : L("Remote", sandbox.url ? fg(S.value, sandbox.url) + (sandbox.open ? fg(S.warn, "  open") : "") : dim("-")),
+    // machine). Never the provider's preview URL: that is the proxy's
+    // business, not something to hand out.
+    // Until that answers, the public share link (made by every up, like
+    // ngrok's): https, for tools that won't call http or localhost.
+    L("URL", sandbox.address && sandbox.ready ? fg(S.value, sandbox.address)
+      : sandbox.share ? fg(S.value, sandbox.share)
+      : sandbox.address ? fg(S.value, sandbox.address) + dim("  answers once the sandbox is up")
+      : dim("-")),
     L("Plan", fg(S.value, plan) + dim("  for the next up")),
     running ? L("Running", fg(S.warn, `● ${running.name}`) + dim(cmdLine ? `  ${cmdLine}` : "")) : L("t5m Rev", fg(S.value, `v${VERSION}`)),
   ];
@@ -1153,10 +1156,9 @@ function helpBody(v: View, h: number): { head: string; inner: string[] } {
     ["GENERAL", [[":", "command: models logs plans use download skin share unshare newurl open close up [plan] stop down connect login signin help q q!"],
       ["t", "next theme: GitHub Dark (default), Catppuccin, Jade, then the rest (saved)"],
       [":skin", "list the skins; :skin <name> switches (saved); edits to a skin file show at once"],
-      ["Remote", "the sandbox's own URL: call it with the agent token (tapetum token), or :open it"],
-      [":open", "let the Remote URL answer without the agent token (a browser can open it); :close needs it again"],
+      [":open", "let the sandbox's direct URL answer without the agent token; :close needs it again"],
       [":newurl", "a new address for your sandbox (the URL row, <hash>.smartloop.ai); the old one stops answering"],
-      [":share", "the link to share: your URL, <hash>.smartloop.ai; :unshare (or :newurl) gives a new one and cuts the old off"], ["esc", "back"], ["?", "this help"], ["q", "quit"]]],
+      [":share", "a new public link (every up makes one, like ngrok's: the URL row); :unshare turns it off"], ["esc", "back"], ["?", "this help"], ["q", "quit"]]],
   ];
   const inner: string[] = [];
   for (const [name, keys] of sections) {
@@ -1165,7 +1167,7 @@ function helpBody(v: View, h: number): { head: string; inner: string[] } {
     inner.push("");
   }
   v.back = Math.min(v.back, Math.max(0, inner.length - h));
-  return { head: title("Help"), inner: inner.slice(v.back) };
+  return { head: title("Help") + " " + fg(S.scope, `t5m v${VERSION}`), inner: inner.slice(v.back) };
 }
 
 /** The bottom row: the view stack as k9s breadcrumbs, the flash at the right. */
@@ -1266,7 +1268,7 @@ setTimeout(() => {
   if (signedOut) log("[tapetum] not signed in: press L to sign in with your smartloop account");
   else if (sandbox.status === "none") log("[tapetum] no sandbox yet: press u to bring it all up (sandbox → GPU box → agent), p to pick the GPU first");
 }, 2_500);
-// `tapetum up` in a terminal lands here with --run up: start it, steps above the logs.
+// `t5m up` in a terminal lands here with --run up: start it, steps above the logs.
 const runArg = process.argv.indexOf("--run");
 if (runArg > 0 && process.argv[runArg + 1]) {
   if (process.argv[runArg + 1] === "up") startUp();

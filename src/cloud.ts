@@ -3,15 +3,15 @@
  * sandbox next to a GPU box, billed to your smartloop credits. This device
  * needs only Docent: no Luxor or gpushed tools, keys or logins.
  *
- *   tapetum login    sign in with a code, as Docent's /login does
- *   tapetum up       create (or wake) the sandbox and its GPU box, then
+ *   t5m login    sign in with a code, as Docent's /login does
+ *   t5m up       create (or wake) the sandbox and its GPU box, then
  *                    serve it on localhost:38540 for Docent
- *   tapetum status   what's running
- *   tapetum stop     pause the sandbox (the GPU box stops when idle)
+ *   t5m status   what's running
+ *   t5m stop     pause the sandbox (the GPU box stops when idle)
  *
  * The sandbox runs until you stop it. If it is paused any other way, the
  * proxy wakes it when Docent next asks for something (wakeSandbox).
- *   tapetum down     end the sandbox and its GPU box
+ *   t5m down     end the sandbox and its GPU box
  *
  * Usage: tsx src/cloud.ts <login|logout|up|status|stop|down|proxy [--detach]>
  */
@@ -29,7 +29,7 @@ const API = (process.env.TAPETUM_API ?? "https://api.smartloop.ai").replace(/\/+
 const STATE = process.env.TAPETUM_STATE_DIR ?? join(homedir(), ".config", "tapetum");
 const AUTH_FILE = join(STATE, "auth.json");
 const CLOUD_FILE = join(STATE, "cloud.json");
-/** There while the sandbox is paused with `tapetum stop`: the proxy leaves it paused. */
+/** There while the sandbox is paused with `t5m stop`: the proxy leaves it paused. */
 const STOPPED_FILE = join(STATE, "stopped");
 const PORT = Number(process.env.TAPETUM_AGENT_PORT ?? 38540);
 const CLIENT_ID = "tapetum";
@@ -49,12 +49,26 @@ export interface Sandbox {
   plan?: string;
   preview_url: string | null;
   agent_token?: string;
-  /** Its URL answers without the agent token (tapetum open). */
+  /** Its public share link (/v1/s/<id>), when it's shared. */
+  share_url?: string | null;
+  /** Its URL answers without the agent token (t5m open). */
   open?: boolean;
   /** The account's own address, https://<hash>.smartloop.ai: no token, from any machine. */
   url?: string | null;
+  /** Whether that address answers yet (the sandbox has set it up). */
+  url_ready?: boolean;
   progress: string | null;
   error: string | null;
+}
+
+/**
+ * Make (or replace) the sandbox's share link, like ngrok's: anyone with it
+ * reaches the agent's API, no sign-in. With `off`, turn it off. The link, or
+ * null.
+ */
+export async function share(off = false): Promise<string | null> {
+  const r = await api<{ share_url: string | null }>(off ? "DELETE" : "POST", "/v1/sandbox/share");
+  return r.share_url;
 }
 
 /**
@@ -124,7 +138,7 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
 /** The same, with a body of any type, and the answer as it comes (any status). */
 export async function apiRaw(method: string, path: string, body?: string | Uint8Array, type?: string): Promise<Response> {
   let auth = load<Auth>(AUTH_FILE);
-  if (!auth) throw new ApiError(401, "not signed in; run: tapetum login");
+  if (!auth) throw new ApiError(401, "not signed in; run: t5m login");
   const call = (a: Auth) =>
     fetch(`${API}${path}`, {
       method,
@@ -142,7 +156,7 @@ export async function apiRaw(method: string, path: string, body?: string | Uint8
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ refresh_token: auth.refresh_token }),
     });
-    if (!r.ok) throw new ApiError(401, "your sign-in has expired; run: tapetum login");
+    if (!r.ok) throw new ApiError(401, "your sign-in has expired; run: t5m login");
     auth = (await r.json()) as Auth;
     save(AUTH_FILE, auth);
     res = await call(auth);
@@ -265,7 +279,7 @@ async function up(): Promise<void> {
       }
       const text = stepText(sb.progress, sb.status);
       if (text) log.step(text);
-      if (Date.now() > deadline) throw new Error("timed out waiting for the sandbox; see: tapetum status");
+      if (Date.now() > deadline) throw new Error("timed out waiting for the sandbox; see: t5m status");
       await sleep(2000);
     }
     log.ok();
@@ -273,6 +287,18 @@ async function up(): Promise<void> {
     log.step(`Starting the local proxy on localhost:${PORT}`);
     await startProxy();
     log.ok();
+    // A public https link, like ngrok's, made on every up that has none:
+    // many tools won't call http or localhost. Not having one doesn't stop
+    // the agent, so a failure here only says so.
+    if (!cur.sandbox.share_url) {
+      log.step("Making your public link");
+      try {
+        const link = await share();
+        log.ok(link ? `Public link: ${link}` : undefined);
+      } catch (e) {
+        log.fail(`no public link (${e instanceof Error ? e.message : e}); make one with: t5m share`);
+      }
+    }
   } catch (e) {
     log.fail(e instanceof Error ? e.message : String(e));
     log.stop();
@@ -286,7 +312,7 @@ async function up(): Promise<void> {
 export interface WakeDeps {
   get?: typeof getSandbox;
   resume?: () => Promise<unknown>;
-  /** Paused with `tapetum stop`: left alone. */
+  /** Paused with `t5m stop`: left alone. */
   stopped?: () => boolean;
   say?: (line: string) => void;
   pollMs?: number;
@@ -298,7 +324,7 @@ export interface WakeDeps {
  * paused (out of credit and resumed later, paused from another computer, or
  * by the cloud itself), wait for it to run, and give where it is now. Null
  * when there is nothing to wake: none, a failed one, one really running, or
- * one paused with `tapetum stop`.
+ * one paused with `t5m stop`.
  */
 export async function wakeSandbox(deps: WakeDeps = {}): Promise<Cloud | null> {
   const get = deps.get ?? getSandbox;
@@ -326,7 +352,7 @@ export async function wakeSandbox(deps: WakeDeps = {}): Promise<Cloud | null> {
   for (;;) {
     const sb = (await get())?.sandbox;
     if (!sb || sb.status === "failed" || sb.status === "paused") {
-      say(`your sandbox didn't wake${sb?.error ? `: ${sb.error}` : sb ? ` (it is ${sb.status})` : " (it is gone)"}; try: tapetum up`);
+      say(`your sandbox didn't wake${sb?.error ? `: ${sb.error}` : sb ? ` (it is ${sb.status})` : " (it is gone)"}; try: t5m up`);
       return null;
     }
     if (sb.status === "running" && sb.preview_url && sb.agent_token) {
@@ -378,7 +404,7 @@ export function createProxy(cloud: Cloud, opts: ProxyOptions = {}): http.Server 
   let waking = false;
   let nextWake = 0;
   const wake = (path: string): boolean => {
-    // Health checks (Docent's, `tapetum status`) don't wake it: work does.
+    // Health checks (Docent's, `t5m status`) don't wake it: work does.
     if (!opts.wake || /^\/health(\?|$)/.test(path)) return false;
     if (waking) return true;
     if (Date.now() < nextWake) return false;
@@ -408,7 +434,7 @@ export function createProxy(cloud: Cloud, opts: ProxyOptions = {}): http.Server 
     const port = await local();
     if (!port) {
       if (!res.headersSent) res.writeHead(502, { "content-type": "application/json" });
-      const next = wakingIt ? "it is being woken, try again in a minute" : "try: tapetum up";
+      const next = wakingIt ? "it is being woken, try again in a minute" : "try: t5m up";
       return res.end(JSON.stringify({ detail: `tapetum: can't reach your sandbox (${why}), and there is no local engine to hand off to; ${next}` }));
     }
     if (!handedOff) say(`your sandbox isn't answering (${why}): handed off to your local engine`);
@@ -486,7 +512,7 @@ function serveProxy(cloud: Cloud): void {
   createProxy(cloud, { say, wake }).listen(PORT, "127.0.0.1", () => {
     // Written once listening: a proxy that couldn't take the port leaves no pid.
     writeFileSync(join(STATE, "proxy.pid"), String(process.pid));
-    console.log(`tapetum proxy on http://127.0.0.1:${PORT} -> ${new URL(cloud.preview_url).host}`);
+    console.log(`tapetum proxy on http://127.0.0.1:${PORT} -> your sandbox`);
   });
 }
 
@@ -593,11 +619,11 @@ async function stopProxy(): Promise<void> {
 
 async function status(): Promise<void> {
   const cur = await getSandbox();
-  if (!cur) return console.log("No agent sandbox. Start one with: tapetum up");
+  if (!cur) return console.log("No agent sandbox. Start one with: t5m up");
   const sb = cur.sandbox;
   console.log(`Sandbox ${sb.id}: ${sb.status}${sb.progress ? ` (${sb.progress})` : ""}${sb.error ? ` - ${sb.error}` : ""}`);
   if (cur.box) console.log(`GPU box (${cur.box.plan}): ${cur.box.status}`);
-  console.log(`Local agent: ${(await healthy()) ? `http://localhost:${PORT}` : "not connected (tapetum up)"}`);
+  console.log(`Local agent: ${(await healthy()) ? `http://localhost:${PORT}` : "not connected (t5m up)"}`);
 }
 
 async function main(): Promise<void> {
@@ -617,7 +643,7 @@ async function main(): Promise<void> {
       // Paused on purpose: a proxy started later leaves it paused.
       save(STOPPED_FILE, { at: new Date().toISOString() });
       await api("POST", "/v1/sandbox/pause", {});
-      return console.log("Paused. Wake it with: tapetum up");
+      return console.log("Paused. Wake it with: t5m up");
     case "down":
       await stopProxy();
       rmSync(CLOUD_FILE, { force: true });
@@ -629,39 +655,46 @@ async function main(): Promise<void> {
       }
       return console.log("Your agent sandbox and its GPU box are being removed.");
     case "token": {
-      // The agent token, for calling the sandbox's own URL (the dashboard's
-      // Remote row): curl -H "Authorization: Bearer $(tapetum token)" <url>/health
+      // The agent token, for calling the sandbox's direct URL:
+      // curl -H "Authorization: Bearer $(t5m token)" <url>/health
       const cloud = load<Cloud>(CLOUD_FILE);
-      if (!cloud) throw new Error("no sandbox yet; run: tapetum up");
+      if (!cloud) throw new Error("no sandbox yet; run: t5m up");
       return console.log(cloud.agent_token);
     }
     case "open": {
       const on = args[0] !== "off";
       const r = await openSandbox(on);
-      const cloud = load<Cloud>(CLOUD_FILE);
-      const url = cloud?.preview_url ?? "your sandbox's URL";
-      if (!on) return console.log(`Closed: ${url} needs the agent token again.`);
-      console.log(r.applied ? `Open: ${url} answers without the agent token.` : `Saved: ${url} opens when the sandbox next starts.`);
-      return console.error("Anyone who learns that address can use your agent (billed to you). Close it: tapetum open off");
+      if (!on) return console.log("Closed: your sandbox's direct URL needs the agent token again.");
+      console.log(r.applied ? "Open: your sandbox's direct URL answers without the agent token." : "Saved: your sandbox's direct URL opens when the sandbox next starts.");
+      return console.error("Anyone who learns that address can use your agent (billed to you). Close it: t5m open off");
     }
-    // The link to share is the sandbox's own address: `share` prints it,
-    // `share off` replaces it (as `url new`), cutting off the old one.
-    case "share":
+    case "share": {
+      const off = args[0] === "off";
+      const url = await share(off);
+      if (off) return console.log("Share link turned off.");
+      console.log(url);
+      return console.error("Anyone with this link can use your agent (billed to you). A new one: t5m share; off: t5m share off");
+    }
     case "url": {
-      if (args[0] === "new" || (cmd === "share" && args[0] === "off")) {
+      if (args[0] === "new") {
         const url = await newUrl();
         console.log(url ?? "A new address is saved: your sandbox answers at it once it has started.");
         return console.error("The old address no longer answers.");
       }
       const cur = await getSandbox();
       const url = cur?.sandbox.url;
-      if (!url) return console.error(cur ? "Your sandbox has no address yet: it gets one as it starts." : "No sandbox: tapetum up");
+      if (!url && cur?.sandbox.share_url) {
+        console.log(cur.sandbox.share_url);
+        return console.error("Your public link: your agent from any machine, no token (billed to you). A new one: t5m share");
+      }
+      if (!url) return console.error(cur ? "Your sandbox has no address yet: it gets one as it starts." : "No sandbox: t5m up");
       console.log(url);
-      return console.error("Your agent from any machine, no token (billed to you). A new one: tapetum url new");
+      if (cur?.sandbox.url_ready === false) return console.error("It answers once your sandbox is up (t5m up). A new one: t5m url new");
+      return console.error("Your agent from any machine, no token (billed to you). A new one: t5m url new");
     }
     case "proxy": {
       const cloud = load<Cloud>(CLOUD_FILE);
-      if (!cloud) throw new Error("no sandbox to connect to; run: tapetum up");
+      if (!cloud) throw new Error("no sandbox to connect to; run: t5m up");
       if (args.includes("--detach")) return startProxy();
       return serveProxy(cloud);
     }

@@ -43,26 +43,28 @@ without tapetum.
 ## Quick start
 
 ```sh
-tapetum login        # sign in to smartloop (opens your browser, confirm the code)
-tapetum up           # an on-demand A100 by default; or pick a plan: tapetum up l4-ondemand
+t5m login        # sign in to smartloop (opens your browser, confirm the code)
+t5m up           # an on-demand A100 by default; or pick a plan: t5m up l4-ondemand
 docent               # runs on the cloud agent
-tapetum down         # delete the sandbox and the GPU box
+t5m down         # delete the sandbox and the GPU box
 ```
 
 ## Commands
 
 | Command | Does |
 |---|---|
-| `tapetum login` | Sign in with your smartloop account (device code, like Docent's `/login`). `tapetum up` asks for it if needed. |
-| `tapetum up [plan]` | Create (or resume) your agent sandbox and GPU box, wait until they're ready, then point `docent` at them. Prints each step. |
-| `tapetum status` | The sandbox, the GPU box, and whether this machine is connected. Also what `tapetum` with no command shows. |
-| `tapetum stop` | Pause: the sandbox pauses and the GPU box stops, disk kept. `tapetum up` resumes. |
-| `tapetum down` | Delete the sandbox, the GPU box and its disk, and point `docent` back at the local agent. Asks first; `-y` skips the prompt. |
-| `tapetum open [off]` | Let the sandbox's own URL (the dashboard's Remote row) answer without the agent token, e.g. in a browser; anyone who learns the address can use your agent. `off` needs the token again. Also `:open` / `:close` in the dashboard. |
-| `tapetum token` | The agent token, for calling the sandbox's own URL (the dashboard's Remote row): `curl -H "Authorization: Bearer $(tapetum token)" <url>/health`. |
-| `tapetum share [off]` | The link to share: your address, as `tapetum url` prints it; `off` replaces it with a new one, so the old one stops answering. |
-| `tapetum url [new]` | Your sandbox's own address, `https://<hash>.smartloop.ai` (see [Your address](#your-address)); `new` makes a new one. |
-| `tapetum logout` | Forget the sign-in on this machine. |
+| `t5m login` | Sign in with your smartloop account (device code, like Docent's `/login`). `t5m up` asks for it if needed. |
+| `t5m up [plan]` | Create (or resume) your agent sandbox and GPU box, wait until they're ready, then point `docent` at them. Prints each step. |
+| `t5m status` | The sandbox, the GPU box, and whether this machine is connected. Also what `tapetum` with no command shows. |
+| `t5m stop` | Pause: the sandbox pauses and the GPU box stops, disk kept. `t5m up` resumes. |
+| `t5m down` | Delete the sandbox, the GPU box and its disk, and point `docent` back at the local agent. Asks first; `-y` skips the prompt. |
+| `t5m open [off]` | Let the sandbox's direct URL answer without the agent token, e.g. in a browser; anyone who learns the address can use your agent. `off` needs the token again. Also `:open` / `:close` in the dashboard. |
+| `t5m token` | The agent token, for calling the sandbox's direct URL: `curl -H "Authorization: Bearer $(t5m token)" <url>/health`. |
+| `t5m share [off]` | A public link to your agent's API, like ngrok's (see [Share links](#share-links)); `off` turns it off. |
+| `t5m url [new]` | Your sandbox's own address, `https://<hash>.smartloop.ai` (see [Your address](#your-address)); `new` makes a new one. |
+| `t5m logout` | Forget the sign-in on this machine. |
+| `t5m version` | The installed version (also `-v`, `--version`). |
+| `t5m help` | The commands, with the installed version (also `-h`, `--help`). |
 
 ## The dashboard
 
@@ -76,19 +78,24 @@ any HTTP client can call it).
 ### Your address
 
 Your sandbox has its own address, `https://<hash>.smartloop.ai`, shown in the
-dashboard's URL row (or `tapetum url`). It needs no token: start the sandbox
+dashboard's URL row (or `t5m url`). It needs no token: start the sandbox
 on one machine and point Docent, or any HTTP client, at the address from
 another. The hash is made from your account, so the address stays the same
 from one sandbox to the next. Anyone who has it can use your agent while the
-sandbox runs (billed to you): `:newurl` (or `tapetum url new`) makes a new
+sandbox runs (billed to you): `:newurl` (or `t5m url new`) makes a new
 one, and the old one stops answering. A paused sandbox doesn't answer.
 
-### Sharing
+### Share links
 
-Your address is the link to share. `:share` in the dashboard (or
-`tapetum share`) shows it, e.g. `curl https://<hash>.smartloop.ai/v1/models`.
-Unlike a random link, it survives `down` and `up`. To cut off whoever has
-it, `:unshare` (or `:newurl`, `tapetum share off`) makes a new one.
+Every `up` makes a public link to your agent's API if it has none, like
+ngrok's: `https://api.smartloop.ai/v1/s/<random>`, in the dashboard's URL row
+until your own address answers. Many tools won't call `http://` or
+`localhost`; this link is https from anywhere. `:share` in the dashboard (or
+`t5m share`) makes a new one. Anyone
+with it can call your agent with no sign-in, e.g.
+`curl https://api.smartloop.ai/v1/s/<random>/v1/models`, billed to your
+account. `:share` again replaces it with a new one; `:unshare` (or
+`t5m share off`) turns it off. A paused sandbox isn't woken from a link.
 
 | Key | Does |
 |---|---|
@@ -120,7 +127,7 @@ skin in use show at once.
 
 ## How it works
 
-`tapetum up` asks api.smartloop.ai for an agent sandbox. The API creates it,
+`t5m up` asks api.smartloop.ai for an agent sandbox. The API creates it,
 and the sandbox sets itself up:
 
 1. installs slp, the agent runtime;
@@ -136,8 +143,8 @@ Docent starts it again. Older Docent versions get a `docent` shim in
 The sandbox runs until you stop it or delete it. If it gets paused some other
 way (your credit ran out and you added more, or the cloud paused it), the proxy
 wakes it the next time Docent asks for something; until it is back, your local
-engine answers. One you paused with `tapetum stop` stays paused until
-`tapetum up`.
+engine answers. One you paused with `t5m stop` stays paused until
+`t5m up`.
 
 - `DOCENT_LOCAL=1 docent` (`TAPETUM_LOCAL=1` for the shim): run local Docent once.
 - `TAPETUM_API`: another smartloop API (default `https://api.smartloop.ai`).
@@ -147,11 +154,11 @@ engine answers. One you paused with `tapetum stop` stays paused until
 
 The sandbox and the GPU box are billed to your smartloop account: plan
 credits first, then your wallet. Paused and stopped time costs only for the
-kept disk. `tapetum down` when you're done.
+kept disk. `t5m down` when you're done.
 
 ## Notes
 
-- **GPU:** an on-demand A100 by default. Pick another with `tapetum up <plan>`.
+- **GPU:** an on-demand A100 by default. Pick another with `t5m up <plan>`.
 - **On demand only:** the GPU box is never Spot, so Google can't reclaim it
   mid-run. A Spot plan's name (`a100`, `l4`) gets the same GPU on demand;
   GPUs sold only as Spot (H100, TPUs) aren't offered.

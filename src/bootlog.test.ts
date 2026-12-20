@@ -38,7 +38,7 @@ test("a failure is [FAILED] Failed to start, with the reason under it", () => {
     out(),
     "         Starting Installing slp...\n" +
       "[FAILED] Failed to start Installing slp.\n" +
-      "         See 'tapetum status' for details.\n" +
+      "         See 't5m status' for details.\n" +
       "         install slp: could not install slp 1.2.56\n" +
       "         log: == setup\n" +
       "         missing libfontconfig.so.1\n",

@@ -7,28 +7,30 @@
 # in a cloud sandbox next to a GPU box, both run and billed by your smartloop
 # account. Nothing else to install or sign in to.
 #
-#   tapetum            the dashboard, k9s-style (also `t5m`, as kubernetes is k8s): your
+#   t5m                the dashboard, k9s-style (t5m is tapetum, as k8s is kubernetes): your
 #                      agent's models (d describe, l logs, / filter), live GPU
 #                      graphs, logs; u up, s stop, ctrl-d down, p plan, : command,
-#                      ? help, q quit (piped, or `tapetum status`: the status)
-#   tapetum login      sign in with your smartloop account (a code, as Docent's /login)
-#   tapetum up [plan]  start (or wake) your agent sandbox and GPU box (in the
+#                      ? help, q quit (piped, or `t5m status`: the status)
+#   t5m login          sign in with your smartloop account (a code, as Docent's /login)
+#   t5m up [plan]      start (or wake) your agent sandbox and GPU box (in the
 #                      dashboard in a terminal; TAPETUM_NO_TUI=1 for plain output), then plain
 #                      `docent` uses it; plan picks the GPU, on demand (a100-ondemand by default, e.g. l4-ondemand)
-#   tapetum status     sandbox, GPU box and whether docent is connected
-#   tapetum stop       pause the sandbox (the GPU box stops when idle); docent local again
-#   tapetum down       end the sandbox and delete the GPU box and its disk
+#   t5m status         sandbox, GPU box and whether docent is connected
+#   t5m stop           pause the sandbox (the GPU box stops when idle); docent local again
+#   t5m down           end the sandbox and delete the GPU box and its disk
 #                      (asks first; -y to skip); docent local again
-#   tapetum connect    reconnect docent to your running sandbox (the local proxy)
-#   tapetum token      the agent token, for the sandbox's own (Remote) URL:
-#                      curl -H "Authorization: Bearer $(tapetum token)" <url>/health
-#   tapetum open       let the sandbox's own (Remote) URL answer without the agent
+#   t5m connect        reconnect docent to your running sandbox (the local proxy)
+#   t5m token          the agent token, for the sandbox's direct URL:
+#                      curl -H "Authorization: Bearer $(t5m token)" <url>/health
+#   t5m open           let the sandbox's direct URL answer without the agent
 #                      token, e.g. in a browser (`open off`: token needed again)
-#   tapetum share      the link to share: your address, as `url` prints it
-#                      (`share off`: a new one; the old one stops answering)
-#   tapetum url        your sandbox's own address, https://<hash>.smartloop.ai:
+#   t5m share          a public link to your agent's API, like ngrok's: no sign-in,
+#                      a random URL (again: a new one; `share off`: none)
+#   t5m url            your sandbox's own address, https://<hash>.smartloop.ai:
 #                      no token, from any machine (`url new`: a new one)
-#   tapetum logout     forget the sign-in on this machine
+#   t5m logout         forget the sign-in on this machine
+#   t5m version        the installed version (also -v, --version)
+#   t5m help           this help (also -h, --help)
 #
 # Env: TAPETUM_AGENT_PORT (38540), TAPETUM_API (https://api.smartloop.ai).
 set -euo pipefail
@@ -36,6 +38,14 @@ set -euo pipefail
 # TAPETUM_HOME: the install folder by a path that survives upgrades (Homebrew sets
 # it to opt_libexec); otherwise wherever this script really lives.
 DIR="${TAPETUM_HOME:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"
+# Run through ~/.local/bin/t5m, the real path is Homebrew's versioned
+# Cellar/tapetum/<version>/libexec, which the next upgrade deletes: use its
+# opt path instead, so the links and files written from DIR survive upgrades.
+case "$DIR" in
+  */Cellar/tapetum/*/libexec)
+    opt="${DIR%%/Cellar/tapetum/*}/opt/tapetum/libexec"
+    [ -d "$opt" ] && DIR="$opt" ;;
+esac
 STATE="$HOME/.config/tapetum"
 SHIM="$HOME/.local/bin/docent"
 PORT="${TAPETUM_AGENT_PORT:-38540}"
@@ -63,7 +73,7 @@ write_agent_file() {
   fi
   mkdir -p "$(dirname "$AGENT_FILE")"
   {
-    echo "$AGENT_MARK: written by 'tapetum up', removed by 'tapetum down'"
+    echo "$AGENT_MARK: written by 't5m up', removed by 't5m down'"
     echo "url=http://localhost:$PORT"
     printf 'connect=cd %q && TAPETUM_AGENT_PORT=%q npx --no-install tsx src/cloud.ts proxy --detach\n' "$DIR" "$PORT"
   } > "$AGENT_FILE"
@@ -74,7 +84,7 @@ remove_agent_file() {
 }
 
 # Point plain `docent` at the local end of your sandbox (localhost:PORT).
-# A boot-log line, as `tapetum up` prints them: [  OK  ] text
+# A boot-log line, as `t5m up` prints them: [  OK  ] text
 ok() {
   if [ -t 1 ] && [ -z "${NO_COLOR+x}" ]; then
     printf '[\033[1;32m  OK  \033[0m] %s\n' "$1"
@@ -107,6 +117,11 @@ remove_shim() {
   rm -f "$STATE/docent.env"
 }
 
+# The help: the comment block at the top of this file.
+# The version: package.json's, so it is always the installed release's.
+version() { sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$DIR/package.json" | head -1; }
+usage() { sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//' | sed "s/^tapetum — /tapetum $(version) — /"; }
+
 # No command: the dashboard in a terminal, the status otherwise.
 if [ -z "${1:-}" ] && [ -t 0 ] && [ -t 1 ]; then set -- top; fi
 cmd="${1:-status}"; shift || true
@@ -120,7 +135,7 @@ case "$cmd" in
   connect) cloud proxy --detach && install_shim ;;
   up)
     if [ -n "${1:-}" ]; then
-      [[ "$1" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "Usage: tapetum up [plan]   (e.g. a100-ondemand, l4-ondemand)" >&2; exit 1; }
+      [[ "$1" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "Usage: t5m up [plan]   (e.g. a100-ondemand, l4-ondemand)" >&2; exit 1; }
       export TAPETUM_PLAN="$1"
     fi
     # In a terminal, up runs inside the dashboard (its steps above the logs);
@@ -135,7 +150,7 @@ case "$cmd" in
     echo
     echo "Just run:  docent"
     echo "(in terminals already open, run 'hash -r' first)"
-    echo "Local once: TAPETUM_LOCAL=1 docent   Pause: tapetum stop   Remove everything: tapetum down"
+    echo "Local once: TAPETUM_LOCAL=1 docent   Pause: t5m stop   Remove everything: t5m down"
     ;;
   stop) remove_shim; cloud stop ;;
   down)
@@ -147,5 +162,7 @@ case "$cmd" in
     remove_shim
     cloud down
     ;;
-  *) sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; [ "$cmd" = help ] || exit 1 ;;
+  help|-h|--help) usage ;;
+  version|-v|--version) echo "tapetum $(version)" ;;
+  *) echo "tapetum: unknown command '$cmd'" >&2; usage >&2; exit 1 ;;
 esac

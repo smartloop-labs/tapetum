@@ -79,6 +79,7 @@
   .install { display: flex; align-items: center; gap: 14px; max-width: 520px; border: 1px solid var(--line-2); background: rgba(13,15,20,.8); padding: 10px 10px 10px 18px; font: 14px var(--mono); }
   .install .p { color: var(--faint); }
   .install code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; }
+  .install .nb { white-space: nowrap; }
   .hero > * { min-width: 0; }
   body { overflow-x: hidden; }
   .copy { display: grid; place-items: center; width: 36px; height: 36px; flex: none; background: transparent; color: var(--dim); border: 1px solid var(--line-2); padding: 0; cursor: pointer; transition: color .15s, border-color .15s; }
@@ -264,6 +265,7 @@
     .wrap { padding: 0 20px; }
     nav .links .hide-sm { display: none; }
     .tagline { white-space: normal; }
+    .install code { white-space: normal; overflow-x: visible; }
     .grid { grid-template-columns: 1fr; }
     .steps { grid-template-columns: repeat(2, 1fr); }
     .step:nth-child(even) { border-right: 0; }
@@ -288,17 +290,17 @@
 
   <header class="hero">
     <div>
-      <div class="label">t5m v0.5.3 <span class="beta">Beta</span></div>
+      <div class="label">t5m v0.5.6 <span class="beta">Beta</span></div>
       <h1>Your private<br><span class="l2"><em class="neo">neo</em> cloud, <span>in minutes.</span></span></h1>
       <p class="tagline"><b>Your own box.</b> <span>No model provider sees your data.</span></p>
       <p class="lede"><strong>t5m</strong> brings up a GPU box and an agent sandbox that are yours alone. Build on it with the OpenAI SDK, or code on it with <a class="u" href="https://smartloop.ai/docent/">Docent</a>, our agent, out of the box.</p>
       <div class="stats">
         <div><b>GPU</b><span>A100, L4 or T4</span></div>
         <div><b>CPU</b><span>2 vCPU, always on</span></div>
-        <div><b>Ready</b><span>Smartloop framework installed</span></div>
+        <div><b>Ready</b><span>OpenAI-compatible API</span></div>
       </div>
       <div class="install">
-        <span class="p">$</span><code>brew install smartloop-labs/tap/tapetum</code>
+        <span class="p">$</span><code>brew install <span class="nb">smartloop-labs/</span><wbr><span class="nb">tap/tapetum</span></code>
         <button class="copy" type="button" data-copy="brew install smartloop-labs/tap/tapetum" aria-label="Copy install command" title="Copy"><svg class="i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg><svg class="i-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
       </div>
     </div>
@@ -325,7 +327,7 @@
       <div><kbd>a</kbd><b>Use</b>Docent switches to it; it loads onto the GPU</div>
       <div><kbd>D</kbd><b>Download</b>onto the GPU box, not your laptop</div>
       <div><kbd>l</kbd><b>Logs</b>the agent and the model, live</div>
-      <div><kbd>:share</kbd><b>Share</b>your own <code>&lt;hash&gt;.smartloop.ai</code></div>
+      <div><kbd>:share</kbd><b>Share</b>a public link to your agent's API</div>
       <div><kbd>p</kbd><b>Plan</b>A100, L4 or T4 for the next up</div>
       <div><kbd>u</kbd> <kbd>s</kbd><b>Up and stop</b>the stop keeps the disk</div>
       <div><kbd>t</kbd><b>Themes</b>GitHub Dark, Catppuccin, Jade, or your own</div>
@@ -336,7 +338,7 @@
   <section id="api">
     <div class="label">OpenAI-compatible API</div>
     <h2>Docent codes on it.<br><span class="soft">Your app can build on it.</span></h2>
-    <p class="sub">Same <code>/v1/chat/completions</code> as OpenAI. Keep the OpenAI SDK, change the <code>base_url</code>, and your code runs on your models, on your GPU. On this machine <code>t5m</code> serves it at <code>localhost:38540</code> and adds your token; from anywhere else, use your sandbox's own address, <code>https://&lt;hash&gt;.smartloop.ai</code> (<code>t5m url</code>).</p>
+    <p class="sub">Same <code>/v1/chat/completions</code> as OpenAI. Keep the OpenAI SDK, change the <code>base_url</code>, and your code runs on your models, on your GPU. On this machine <code>t5m</code> serves it at <code>localhost:38540</code> and adds your token; from anywhere else, use your sandbox's own address (<code>t5m url</code>) or a share link (<code>:share</code>).</p>
     <div class="term">
       <div class="bar"><span>Any OpenAI client</span><span>your box</span></div>
 <pre><span class="c"># the models on your box</span>
@@ -745,7 +747,7 @@ print(reply.choices[0].message.content)</pre>
     requestAnimationFrame(draw);
   })();
 
-  // The tapetum up recording: frames of unique rows, played back in a <pre>.
+  // The t5m up recording: frames of unique rows, played back in a <pre>.
   (function () {
     const fig = document.getElementById("cast"); if (!fig) return;
     const pre = fig.querySelector("pre"), bar = fig.querySelector(".track b"), btn = fig.querySelector(".play");
