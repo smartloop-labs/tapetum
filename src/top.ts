@@ -1005,9 +1005,12 @@ function header(W: number): string[] {
     // The account's own address (<hash>.smartloop.ai, no token, from any
     // machine). Never the provider's preview URL: that is the proxy's
     // business, not something to hand out.
-    L("URL", sandbox.address ? fg(S.value, sandbox.address) + (sandbox.ready ? "" : dim("  answers once the sandbox is up")) : dim("-")),
-    // The public link, when there is one (:share).
-    L("Share", sandbox.share ? fg(S.ok, sandbox.share) : dim("none: :share makes one")),
+    // Until that answers, the public share link (made by every up, like
+    // ngrok's): https, for tools that won't call http or localhost.
+    L("URL", sandbox.address && sandbox.ready ? fg(S.value, sandbox.address)
+      : sandbox.share ? fg(S.value, sandbox.share)
+      : sandbox.address ? fg(S.value, sandbox.address) + dim("  answers once the sandbox is up")
+      : dim("-")),
     L("Plan", fg(S.value, plan) + dim("  for the next up")),
     running ? L("Running", fg(S.warn, `● ${running.name}`) + dim(cmdLine ? `  ${cmdLine}` : "")) : L("t5m Rev", fg(S.value, `v${VERSION}`)),
   ];
@@ -1153,7 +1156,7 @@ function helpBody(v: View, h: number): { head: string; inner: string[] } {
       [":skin", "list the skins; :skin <name> switches (saved); edits to a skin file show at once"],
       [":open", "let the sandbox's direct URL answer without the agent token; :close needs it again"],
       [":newurl", "a new address for your sandbox (the URL row, <hash>.smartloop.ai); the old one stops answering"],
-      [":share", "a public link to your agent's API, like ngrok's (again: a new one); :unshare turns it off"], ["esc", "back"], ["?", "this help"], ["q", "quit"]]],
+      [":share", "a new public link (every up makes one, like ngrok's: the URL row); :unshare turns it off"], ["esc", "back"], ["?", "this help"], ["q", "quit"]]],
   ];
   const inner: string[] = [];
   for (const [name, keys] of sections) {
