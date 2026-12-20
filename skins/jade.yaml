@@ -1,0 +1,65 @@
+# Osaka Jade (:skin jade, or t to cycle): deep greens and jade, after
+# craftzdog's Osaka Jade (the jade-shell theme).
+t5m:
+  logoColor: "#2dd5b7"
+  logoMidColor: "#63b07a"
+  logoEndColor: "#e5c736"
+  logoShadowColor: "#53685b"
+  info:
+    labelColor: "#75bbb3"
+    valueColor: "#f6f5dd"
+  menu:
+    keyColor: "#2dd5b7"
+    numKeyColor: "#d2689c"
+    descColor: "#8a9a8e"
+  frame:
+    borderColor: "#53685b"
+    title:
+      fgColor: "#2dd5b7"
+      scopeColor: "#d2689c"
+      counterColor: "#e5c736"
+      filterColor: "#9eebb3"
+    crumbs:
+      fgColor: "#111c18"
+      bgColor: "#75bbb3"
+      activeColor: "#63b07a"
+    status:
+      flashColor: "#e5c736"
+    prompt:
+      commandColor: "#8cd3cb"
+      filterColor: "#9eebb3"
+  dialog:
+    borderColor: "#ff5345"
+    buttonFgColor: "#111c18"
+    buttonDangerBgColor: "#ff5345"
+    buttonBgColor: "#53685b"
+  status:
+    okColor: "#63b07a"
+    warnColor: "#e5c736"
+    errorColor: "#ff5345"
+    offColor: "#53685b"
+    accentColor: "#acd4cf"
+  views:
+    table:
+      headerColor: "#f6f5dd"
+      activeColor: "#63b07a"
+      fgColor: "#c1c497"
+      dimColor: "#6f8577"
+      errorColor: "#ff5345"
+      cursorFgColor: "#111c18"
+      cursorBgColor: "#2dd5b7"
+    describe:
+      keyColor: "#75bbb3"
+      valueColor: "#f6f5dd"
+    logs:
+      agentColor: "#63b07a"
+      modelColor: "#8cd3cb"
+      tunnelColor: "#acd4cf"
+      gateColor: "#8a9a8e"
+      setupColor: "#8a9a8e"
+      tapetumColor: "#d2689c"
+      sandboxColor: "#acd4cf"
+      boxColor: "#75bbb3"
+      modelsColor: "#e5c736"
+      commandColor: "#d7c995"
+      errorColor: "#ff5345"

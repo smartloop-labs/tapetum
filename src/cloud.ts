@@ -49,24 +49,12 @@ export interface Sandbox {
   plan?: string;
   preview_url: string | null;
   agent_token?: string;
-  /** Its public share link (/v1/s/<id>), when it's shared. */
-  share_url?: string | null;
   /** Its URL answers without the agent token (tapetum open). */
   open?: boolean;
   /** The account's own address, https://<hash>.smartloop.ai: no token, from any machine. */
   url?: string | null;
   progress: string | null;
   error: string | null;
-}
-
-/**
- * Make (or replace) the sandbox's share link, like ngrok's: anyone with it
- * reaches the agent's API, no sign-in. With `off`, turn it off. The link, or
- * null.
- */
-export async function share(off = false): Promise<string | null> {
-  const r = await api<{ share_url: string | null }>(off ? "DELETE" : "POST", "/v1/sandbox/share");
-  return r.share_url;
 }
 
 /**
@@ -656,15 +644,11 @@ async function main(): Promise<void> {
       console.log(r.applied ? `Open: ${url} answers without the agent token.` : `Saved: ${url} opens when the sandbox next starts.`);
       return console.error("Anyone who learns that address can use your agent (billed to you). Close it: tapetum open off");
     }
-    case "share": {
-      const off = args[0] === "off";
-      const url = await share(off);
-      if (off) return console.log("Share link turned off.");
-      console.log(url);
-      return console.error("Anyone with this link can use your agent (billed to you). A new one: tapetum share; off: tapetum share off");
-    }
+    // The link to share is the sandbox's own address: `share` prints it,
+    // `share off` replaces it (as `url new`), cutting off the old one.
+    case "share":
     case "url": {
-      if (args[0] === "new") {
+      if (args[0] === "new" || (cmd === "share" && args[0] === "off")) {
         const url = await newUrl();
         console.log(url ?? "A new address is saved: your sandbox answers at it once it has started.");
         return console.error("The old address no longer answers.");

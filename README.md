@@ -60,7 +60,7 @@ tapetum down         # delete the sandbox and the GPU box
 | `tapetum down` | Delete the sandbox, the GPU box and its disk, and point `docent` back at the local agent. Asks first; `-y` skips the prompt. |
 | `tapetum open [off]` | Let the sandbox's own URL (the dashboard's Remote row) answer without the agent token, e.g. in a browser; anyone who learns the address can use your agent. `off` needs the token again. Also `:open` / `:close` in the dashboard. |
 | `tapetum token` | The agent token, for calling the sandbox's own URL (the dashboard's Remote row): `curl -H "Authorization: Bearer $(tapetum token)" <url>/health`. |
-| `tapetum share [off]` | A public link to your agent's API, like ngrok's (see [Share links](#share-links)); `off` turns it off. |
+| `tapetum share [off]` | The link to share: your address, as `tapetum url` prints it; `off` replaces it with a new one, so the old one stops answering. |
 | `tapetum url [new]` | Your sandbox's own address, `https://<hash>.smartloop.ai` (see [Your address](#your-address)); `new` makes a new one. |
 | `tapetum logout` | Forget the sign-in on this machine. |
 
@@ -83,14 +83,12 @@ from one sandbox to the next. Anyone who has it can use your agent while the
 sandbox runs (billed to you): `:newurl` (or `tapetum url new`) makes a new
 one, and the old one stops answering. A paused sandbox doesn't answer.
 
-### Share links
+### Sharing
 
-`:share` in the dashboard (or `tapetum share`) makes a public link to your
-agent's API, like ngrok's: `https://api.smartloop.ai/v1/s/<random>`. Anyone
-with it can call your agent with no sign-in, e.g.
-`curl https://api.smartloop.ai/v1/s/<random>/v1/models`, billed to your
-account. `:share` again replaces it with a new one; `:unshare` (or
-`tapetum share off`) turns it off. A paused sandbox isn't woken from a link.
+Your address is the link to share. `:share` in the dashboard (or
+`tapetum share`) shows it, e.g. `curl https://<hash>.smartloop.ai/v1/models`.
+Unlike a random link, it survives `down` and `up`. To cut off whoever has
+it, `:unshare` (or `:newurl`, `tapetum share off`) makes a new one.
 
 | Key | Does |
 |---|---|
@@ -103,19 +101,22 @@ account. `:share` again replaces it with a new one; `:unshare` (or
 | `:` | a command: `models`, `logs`, `plans`, `use [model]`, `download [model]`, `share`, `unshare`, `newurl`, `skin [name]`, `up [plan]`, `stop`, `down`, `connect`, `login`, `help`, `q` |
 | `u` `s` `ctrl-d` | up, stop, down (asks first) |
 | `p` | pick the GPU plan for the next up |
+| `t` | next theme: GitHub Dark, Catppuccin, Jade, then the rest (remembered) |
 | `Esc` | back · `?` every key · `q` quit |
 
 ### Skins
 
-Like k9s, the dashboard's colors come from a skin. `:skin` lists them and
-`:skin <name>` switches (remembered for next time); `TAPETUM_SKIN=<name> t5m`
-picks one for a run. tapetum ships `default` (pastel: NVIDIA's green,
-smartloop's lavender and pink), `k9s` (k9s's own colors), `mono` and `light`
-(for a light terminal). Your own go in `~/.config/tapetum/skins/<name>.yaml` (or `.json`):
-copy [`skins/default.yaml`](skins/default.yaml), which lists every key, and
-change what you like. Colors are W3C names (`dodgerblue`), `#rrggbb`, or
-`default` for the terminal's own; keys you leave out keep the default's. Edits
-to the skin in use show at once.
+Like k9s, the dashboard's colors come from a skin. `t` cycles them:
+`default` (GitHub Dark), `catppuccin` (Mocha), `jade` (Osaka Jade), then the
+rest, and remembers the one you stop on. `:skin` lists them and `:skin <name>`
+switches; `TAPETUM_SKIN=<name> t5m` picks one for a run. Also shipped: `pastel`
+(NVIDIA's green, smartloop's lavender and pink), `k9s` (k9s's own colors),
+`mono` and `light` (for a light terminal). Your own go in
+`~/.config/tapetum/skins/<name>.yaml` (or `.json`): copy
+[`skins/default.yaml`](skins/default.yaml), which lists every key, and change
+what you like. Colors are W3C names (`dodgerblue`), `#rrggbb`, or `default`
+for the terminal's own; keys you leave out keep the default's. Edits to the
+skin in use show at once.
 
 ## How it works
 

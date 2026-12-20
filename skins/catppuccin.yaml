@@ -1,0 +1,64 @@
+# Catppuccin Mocha (:skin catppuccin, or t to cycle). catppuccin.com
+t5m:
+  logoColor: "#89b4fa"
+  logoMidColor: "#cba6f7"
+  logoEndColor: "#f5c2e7"
+  logoShadowColor: "#585b70"
+  info:
+    labelColor: "#b4befe"
+    valueColor: "#cdd6f4"
+  menu:
+    keyColor: "#89b4fa"
+    numKeyColor: "#f5c2e7"
+    descColor: "#a6adc8"
+  frame:
+    borderColor: "#585b70"
+    title:
+      fgColor: "#cba6f7"
+      scopeColor: "#f5c2e7"
+      counterColor: "#fab387"
+      filterColor: "#94e2d5"
+    crumbs:
+      fgColor: "#11111b"
+      bgColor: "#b4befe"
+      activeColor: "#a6e3a1"
+    status:
+      flashColor: "#fab387"
+    prompt:
+      commandColor: "#89b4fa"
+      filterColor: "#94e2d5"
+  dialog:
+    borderColor: "#f38ba8"
+    buttonFgColor: "#11111b"
+    buttonDangerBgColor: "#f38ba8"
+    buttonBgColor: "#7f849c"
+  status:
+    okColor: "#a6e3a1"
+    warnColor: "#f9e2af"
+    errorColor: "#f38ba8"
+    offColor: "#6c7086"
+    accentColor: "#89dceb"
+  views:
+    table:
+      headerColor: "#cdd6f4"
+      activeColor: "#a6e3a1"
+      fgColor: "#bac2de"
+      dimColor: "#7f849c"
+      errorColor: "#f38ba8"
+      cursorFgColor: "#11111b"
+      cursorBgColor: "#cba6f7"
+    describe:
+      keyColor: "#b4befe"
+      valueColor: "#cdd6f4"
+    logs:
+      agentColor: "#a6e3a1"
+      modelColor: "#cba6f7"
+      tunnelColor: "#89dceb"
+      gateColor: "#9399b2"
+      setupColor: "#9399b2"
+      tapetumColor: "#f5c2e7"
+      sandboxColor: "#74c7ec"
+      boxColor: "#b4befe"
+      modelsColor: "#fab387"
+      commandColor: "#f9e2af"
+      errorColor: "#f38ba8"

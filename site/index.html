@@ -238,6 +238,12 @@
   .btotal b { font-size: 34px; font-weight: 650; letter-spacing: -0.03em; color: var(--luxor); }
   .bplans { padding-top: 14px; border-top: 1px solid var(--line); flex-wrap: wrap; gap: 6px 14px; }
   .bplans b { color: var(--ink); font-weight: 500; }
+  .per { margin: 22px 0 18px; max-width: 520px; }
+  .prow { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--dim); }
+  .prow b { font: 500 13px var(--mono); color: var(--ink); text-align: right; }
+  .prow.you span, .prow.you b { color: var(--luxor); }
+  .psrc { margin-top: 12px; font-size: 12px; color: var(--faint); line-height: 1.5; }
+  .psrc a { color: inherit; }
 
   @media (max-width: 900px) {
     .hero { grid-template-columns: 1fr; min-height: 0; padding-top: 8px; }
@@ -319,10 +325,10 @@
       <div><kbd>a</kbd><b>Use</b>Docent switches to it; it loads onto the GPU</div>
       <div><kbd>D</kbd><b>Download</b>onto the GPU box, not your laptop</div>
       <div><kbd>l</kbd><b>Logs</b>the agent and the model, live</div>
-      <div><kbd>:share</kbd><b>Share</b>a public link to your agent's API</div>
+      <div><kbd>:share</kbd><b>Share</b>your own <code>&lt;hash&gt;.smartloop.ai</code></div>
       <div><kbd>p</kbd><b>Plan</b>A100, L4 or T4 for the next up</div>
       <div><kbd>u</kbd> <kbd>s</kbd><b>Up and stop</b>the stop keeps the disk</div>
-      <div><kbd>:skin</kbd><b>Skins</b>k9s's colors, or your own</div>
+      <div><kbd>t</kbd><b>Themes</b>GitHub Dark, Catppuccin, Jade, or your own</div>
       <div><kbd>?</kbd><b>Every key</b>and <kbd>q</kbd> to quit</div>
     </div>
   </section>
@@ -330,7 +336,7 @@
   <section id="api">
     <div class="label">OpenAI-compatible API</div>
     <h2>Docent codes on it.<br><span class="soft">Your app can build on it.</span></h2>
-    <p class="sub">Same <code>/v1/chat/completions</code> as OpenAI. Keep the OpenAI SDK, change the <code>base_url</code>, and your code runs on your models, on your GPU. On this machine <code>t5m</code> serves it at <code>localhost:38540</code> and adds your token; from anywhere else, use your sandbox's own address (<code>t5m url</code>) or a share link (<code>:share</code>).</p>
+    <p class="sub">Same <code>/v1/chat/completions</code> as OpenAI. Keep the OpenAI SDK, change the <code>base_url</code>, and your code runs on your models, on your GPU. On this machine <code>t5m</code> serves it at <code>localhost:38540</code> and adds your token; from anywhere else, use your sandbox's own address, <code>https://&lt;hash&gt;.smartloop.ai</code> (<code>t5m url</code>).</p>
     <div class="term">
       <div class="bar"><span>Any OpenAI client</span><span>your box</span></div>
 <pre><span class="c"># the models on your box</span>
@@ -468,8 +474,15 @@ print(reply.choices[0].message.content)</pre>
       </div>
       <div>
         <div class="label">Cost</div>
-        <h2>Your large coding project,<br><span class="soft">one fixed hourly price.</span></h2>
-        <p class="sub">No per-token bill. You pay for the GPU by the hour, however much the agent reads and writes, and only while it's on. Stopped, it costs only the disk.</p>
+        <h2>Make the most of every token.<br><span class="soft">One fixed hourly price.</span></h2>
+        <p class="sub">No per-token bill. You pay for the GPU by the hour, however much the agent reads and writes, and only while it's on. The more it reads, the cheaper each token gets. Stopped, it costs only the disk.</p>
+        <div class="per" role="table" aria-label="Per-token prices elsewhere, per million tokens">
+          <div class="prow" role="row"><span role="cell">Frontier model, typical blend</span><b role="cell">~$5.25 / 1M</b></div>
+          <div class="prow" role="row"><span role="cell">Workhorse model</span><b role="cell">~$2 / 1M</b></div>
+          <div class="prow" role="row"><span role="cell">Small model</span><b role="cell">~$0.24 / 1M</b></div>
+          <div class="prow you" role="row"><span role="cell">t5m, your own A100</span><b role="cell">$4.44 / hour, any number of tokens</b></div>
+          <p class="psrc">Per-token prices run from $0.01 to $40 per million. At a frontier blend, $4.44 buys about 850K tokens, about what a handful of long agent turns over a large repo read. Prices: <a href="https://aitokenprice.com/guides/ai-token-cost">aitokenprice.com</a>, December 2026.</p>
+        </div>
         <a class="more" href="https://github.com/smartloop-labs/tapetum#billing">How billing works <span aria-hidden="true">→</span></a>
       </div>
     </div>

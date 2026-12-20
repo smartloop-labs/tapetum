@@ -24,8 +24,8 @@
 #                      curl -H "Authorization: Bearer $(tapetum token)" <url>/health
 #   tapetum open       let the sandbox's own (Remote) URL answer without the agent
 #                      token, e.g. in a browser (`open off`: token needed again)
-#   tapetum share      a public link to your agent's API, like ngrok's: no sign-in,
-#                      a random URL (again: a new one; `share off`: none)
+#   tapetum share      the link to share: your address, as `url` prints it
+#                      (`share off`: a new one; the old one stops answering)
 #   tapetum url        your sandbox's own address, https://<hash>.smartloop.ai:
 #                      no token, from any machine (`url new`: a new one)
 #   tapetum logout     forget the sign-in on this machine

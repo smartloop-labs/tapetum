@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { defaultSkin, parseColor, parseYaml, skinFrom } from "./skin.js";
+import { defaultSkin, nextSkin, parseColor, parseYaml, skinFrom } from "./skin.js";
 
 const shipped = (name: string) => readFileSync(join(import.meta.dirname, "..", "skins", `${name}.yaml`), "utf8");
 
@@ -31,7 +31,20 @@ test("a skin overrides what it names; the rest stays default; stray keys are rep
 });
 
 test("the shipped skins load cleanly, and default.yaml is the default", () => {
-  for (const name of ["default", "k9s", "mono", "light"]) assert.deepEqual(skinFrom(shipped(name), name).unknown, [], name);
+  for (const name of ["default", "catppuccin", "jade", "pastel", "k9s", "mono", "light"]) assert.deepEqual(skinFrom(shipped(name), name).unknown, [], name);
   const { skin } = skinFrom(shipped("default"), "default");
   assert.deepEqual({ ...skin, name: "" }, { ...defaultSkin(), name: "" });
+});
+
+test("the default is GitHub Dark", () => {
+  assert.deepEqual(defaultSkin().cursorBg, [0x1f, 0x6f, 0xeb]);
+  assert.deepEqual(defaultSkin().ok, [0x3f, 0xb9, 0x50]);
+});
+
+test("t cycles: default, catppuccin, jade, then the rest, round to the start", () => {
+  const all = ["catppuccin", "default", "jade", "k9s", "light", "mono", "pastel"];
+  const seen = ["default"];
+  for (let i = 0; i < all.length; i++) seen.push(nextSkin(seen.at(-1)!, all));
+  assert.deepEqual(seen, ["default", "catppuccin", "jade", "k9s", "light", "mono", "pastel", "default"]);
+  assert.equal(nextSkin("custom", all), "default");
 });

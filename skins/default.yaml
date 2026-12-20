@@ -1,70 +1,71 @@
-# tapetum (t5m) default skin, in pastel: NVIDIA's green, smartloop's
-# lavender, pink and pale blue. Copy it to ~/.config/tapetum/skins/<name>.yaml,
+# tapetum (t5m) default skin: GitHub Dark (Primer's dark colors). Press t
+# in the dashboard to cycle the skins (catppuccin, jade, pastel, k9s, ...).
+# Copy it to ~/.config/tapetum/skins/<name>.yaml,
 # change what you like, then in the dashboard :skin <name> (remembered), or
 # TAPETUM_SKIN=<name> t5m. Colors: a W3C name (dodgerblue), #rrggbb or #rgb,
 # or default (the terminal's own). Keys left out keep these colors; edits to
 # the skin in use show at once. The logo's blocks run logoColor → logoMidColor
 # → logoEndColor, left to right; logoShadowColor is its shadow strokes.
 t5m:
-  logoColor: "#b5e07a"
-  logoMidColor: "#cabdff"
-  logoEndColor: "#f9a8d4"
-  logoShadowColor: "#8f86b8"
+  logoColor: "#58a6ff"
+  logoMidColor: "#bc8cff"
+  logoEndColor: "#f778ba"
+  logoShadowColor: "#484f58"
   info:
-    labelColor: "#cabdff"
-    valueColor: "#f5f3ff"
+    labelColor: "#79c0ff"
+    valueColor: "#e6edf3"
   menu:
-    keyColor: "#b5e07a"
-    numKeyColor: "#f9a8d4"
-    descColor: "#9ca3af"
+    keyColor: "#58a6ff"
+    numKeyColor: "#d2a8ff"
+    descColor: "#8b949e"
   frame:
-    borderColor: "#8f86b8"
+    borderColor: "#3d444d"
     title:
-      fgColor: "#b5e07a"
-      scopeColor: "#f9a8d4"
-      counterColor: "#d3f4ff"
-      filterColor: "#a7f3d0"
+      fgColor: "#58a6ff"
+      scopeColor: "#d2a8ff"
+      counterColor: "#ffa657"
+      filterColor: "#7ee787"
     crumbs:
-      fgColor: "#1f1d2b"
-      bgColor: "#cabdff"
-      activeColor: "#b5e07a"
+      fgColor: "#0d1117"
+      bgColor: "#58a6ff"
+      activeColor: "#3fb950"
     status:
-      flashColor: "#f9a8d4"
+      flashColor: "#ffa657"
     prompt:
-      commandColor: "#cabdff"
-      filterColor: "#a7f3d0"
+      commandColor: "#79c0ff"
+      filterColor: "#7ee787"
   dialog:
-    borderColor: "#f9a8d4"
-    buttonFgColor: "#1f1d2b"
-    buttonDangerBgColor: "#fda4af"
-    buttonBgColor: "#9ca3af"
+    borderColor: "#f85149"
+    buttonFgColor: "#ffffff"
+    buttonDangerBgColor: "#da3633"
+    buttonBgColor: "#484f58"
   status:
-    okColor: "#b5e07a"
-    warnColor: "#fde68a"
-    errorColor: "#fda4af"
-    offColor: "#6b7280"
-    accentColor: "#d3f4ff"
+    okColor: "#3fb950"
+    warnColor: "#d29922"
+    errorColor: "#f85149"
+    offColor: "#6e7681"
+    accentColor: "#79c0ff"
   views:
     table:
-      headerColor: "#f5f3ff"
-      activeColor: "#b5e07a"
-      fgColor: "#d3f4ff"
-      dimColor: "#8b8fa3"
-      errorColor: "#fda4af"
-      cursorFgColor: "#1f1d2b"
-      cursorBgColor: "#cabdff"
+      headerColor: "#e6edf3"
+      activeColor: "#3fb950"
+      fgColor: "#c9d1d9"
+      dimColor: "#6e7681"
+      errorColor: "#f85149"
+      cursorFgColor: "#ffffff"
+      cursorBgColor: "#1f6feb"
     describe:
-      keyColor: "#cabdff"
-      valueColor: "#f5f3ff"
+      keyColor: "#79c0ff"
+      valueColor: "#e6edf3"
     logs:
-      agentColor: "#b5e07a"
-      modelColor: "#c4b5fd"
-      tunnelColor: "#d3f4ff"
-      gateColor: "#a1a1aa"
-      setupColor: "#a1a1aa"
-      tapetumColor: "#f9a8d4"
-      sandboxColor: "#d3f4ff"
-      boxColor: "#c4b5fd"
-      modelsColor: "#f9a8d4"
-      commandColor: "#fde68a"
-      errorColor: "#fda4af"
+      agentColor: "#3fb950"
+      modelColor: "#d2a8ff"
+      tunnelColor: "#79c0ff"
+      gateColor: "#8b949e"
+      setupColor: "#8b949e"
+      tapetumColor: "#f778ba"
+      sandboxColor: "#79c0ff"
+      boxColor: "#d2a8ff"
+      modelsColor: "#ffa657"
+      commandColor: "#d29922"
+      errorColor: "#f85149"
