@@ -68,10 +68,10 @@ export class BootLog {
 
   /** The current step failed: [FAILED], then why, indented under it. */
   fail(reason: string): void {
-    const what = `Failed to start ${this.current ?? "tapetum up"}.`;
+    const what = `Failed to start ${this.current ?? "t5m up"}.`;
     this.current = null;
     this.line(this.paint("FAILED", 31), what);
-    this.out.write(`         See 'tapetum status' for details.\n`);
+    this.out.write(`         See 't5m status' for details.\n`);
     for (const part of reason.split(/\s*\|+\s*|\n/).filter(Boolean)) {
       this.out.write(`         ${part}\n`);
     }

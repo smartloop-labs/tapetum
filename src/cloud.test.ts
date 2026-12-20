@@ -59,7 +59,7 @@ test("the proxy sends the agent token in place of Docent's and streams the answe
 test("an unreachable sandbox answers 502 with a hint", async () => {
   const res = await viaProxy("http://127.0.0.1:1", { path: "/health" });
   assert.equal(res.status, 502);
-  assert.match(((await res.json()) as { detail: string }).detail, /tapetum up/);
+  assert.match(((await res.json()) as { detail: string }).detail, /t5m up/);
   res.close();
 });
 
@@ -176,7 +176,7 @@ test("the proxy wakes a sandbox that doesn't answer, on work and not on health c
   try {
     let r = await fetch(`${at}/health`);
     assert.equal(r.status, 502);
-    assert.match(((await r.json()) as { detail: string }).detail, /tapetum up/);
+    assert.match(((await r.json()) as { detail: string }).detail, /t5m up/);
     assert.equal(wakes, 0);
 
     r = await fetch(`${at}/v1/models`);
