@@ -31,6 +31,7 @@ import { existsSync, readFileSync, unwatchFile, watchFile } from "node:fs";
 import { join } from "node:path";
 import { api, deviceLogin, getSandbox, healthy, newUrl, openSandbox, share, type DeviceCode } from "./cloud.js";
 import { cellWidth, clean, newLines, readable, width } from "./loglines.js";
+import { frameDiff } from "./screen.js";
 import { splitKeys } from "./keys.js";
 import {
   agent, cancelDownload, columnWidths, completion, currentProject, describeModel, downloadModel, fetchModels,
@@ -787,6 +788,7 @@ function onKey(k: string): void {
       case "t": applySkin(nextSkin(S.name, listSkins(SKINS_DIR)), true); break;
       case "i": void signAgentIn(); break;
       case "r": runCommand("connect"); break;
+      case "\x0c": redrawAll(); break; // ctrl-l: draw the whole window again
       case "\x12": modelsNote = ""; void sampleModels(true); flash = "refreshing models"; break; // ctrl-r
       case "p":
         if (running) { flash = "plan applies to the next up; wait for the current command"; break; }
@@ -1213,6 +1215,12 @@ function dialog(inner: string[], w: number, h: number): void {
   box.forEach((l, i) => { inner[top + i] = pad + l; });
 }
 
+/** The rows last drawn, and the size they were drawn for. */
+let shown: string[] = [], shownW = 0, shownH = 0;
+
+/** Draw from scratch at the next render (ctrl-l; a resize does it too). */
+function redrawAll(): void { shown = []; shownW = 0; }
+
 function render(): void {
   const W = process.stdout.columns || 100, H = process.stdout.rows || 30;
   const out = header(W);
@@ -1234,10 +1242,8 @@ function render(): void {
   out.push(...frame(body.head, body.inner, W, bodyH, S.border, true));
   out.length = Math.min(out.length, H - 1);
   out.push(crumbs(W));
-  // Clear each row before drawing it, not after: with autowrap off the cursor
-  // stays on the last column once a full-width row is drawn, and an erase
-  // there would take the box's right border with it.
-  process.stdout.write("\x1b[H" + out.map((l) => "\x1b[2K" + l).join("\n"));
+  process.stdout.write(frameDiff(shown, out, W !== shownW || H !== shownH));
+  shown = out; shownW = W; shownH = H;
 }
 
 // ---------------------------------------------------------------- main
