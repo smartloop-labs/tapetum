@@ -55,6 +55,8 @@ export interface Sandbox {
   open?: boolean;
   /** The account's own address, https://<hash>.smartloop.ai: no token, from any machine. */
   url?: string | null;
+  /** Whether that address answers yet (the sandbox has set it up). */
+  url_ready?: boolean;
   progress: string | null;
   error: string | null;
 }
@@ -671,6 +673,7 @@ async function main(): Promise<void> {
       const url = cur?.sandbox.url;
       if (!url) return console.error(cur ? "Your sandbox has no address yet: it gets one as it starts." : "No sandbox: tapetum up");
       console.log(url);
+      if (cur?.sandbox.url_ready === false) return console.error("It answers once your sandbox is up (tapetum up). A new one: tapetum url new");
       return console.error("Your agent from any machine, no token (billed to you). A new one: tapetum url new");
     }
     case "proxy": {
