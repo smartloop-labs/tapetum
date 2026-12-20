@@ -1019,16 +1019,18 @@ function header(W: number): string[] {
   // narrow terminal.
   // Always the one logo: on a narrow window the hints give way first; it
   // goes only when it can't fit beside the info at all.
-  const logo = W >= 62 ? LOGO_BIG : [];
-  const LOGO_W = logo.length ? logoWidth(logo) : 0;
-  const logoW = logo.length ? LOGO_W + 1 : 0;
   // Sized by what the info shows, but only ever growing (until a resize), so
-  // the header doesn't jump as values change. The info first (the URLs
-  // whole), then the logo; the hints get what's left, and the bottom line
+  // the header doesn't jump as values change. The info first, the URL whole
+  // (a cut link is a dead link someone copies), then the logo, which gives
+  // way when both don't fit; the hints get what's left, and the bottom line
   // shows them when they don't fit here.
   if (W !== leftFor) { leftFor = W; leftHigh = 0; }
   leftHigh = Math.max(leftHigh, ...left.map((l) => vis(l) + 2));
-  const LW = Math.max(30, Math.min(78, leftHigh, W - logoW));
+  const bigW = logoWidth(LOGO_BIG) + 1;
+  const logo = W >= 62 && leftHigh <= W - bigW ? LOGO_BIG : [];
+  const LOGO_W = logo.length ? logoWidth(logo) : 0;
+  const logoW = logo.length ? LOGO_W + 1 : 0;
+  const LW = Math.max(30, Math.min(leftHigh, W - logoW));
   const rightW = logoW;
   const MW = Math.max(0, W - LW - rightW);
   // The hints in columns of six, as many columns as fit.
