@@ -196,7 +196,7 @@ function preparingLogs(): string | undefined {
 }
 
 // ---------------------------------------------------------------- up steps
-/** Stages of `tapetum up`, each entered when its boot-log output first names it. */
+/** Stages of `t5m up`, each entered when its boot-log output first names it. */
 const STAGES: { title: string; marks: RegExp }[] = [
   { title: "sign-in", marks: /sign in|Signed in/i },
   { title: "sandbox", marks: /Requesting your agent sandbox|Waking your agent sandbox|Starting the sandbox|Waiting for the sandbox/ },
@@ -1162,7 +1162,7 @@ function helpBody(v: View, h: number): { head: string; inner: string[] } {
     inner.push("");
   }
   v.back = Math.min(v.back, Math.max(0, inner.length - h));
-  return { head: title("Help"), inner: inner.slice(v.back) };
+  return { head: title("Help") + " " + fg(S.scope, `t5m v${VERSION}`), inner: inner.slice(v.back) };
 }
 
 /** The bottom row: the view stack as k9s breadcrumbs, the flash at the right. */
@@ -1263,7 +1263,7 @@ setTimeout(() => {
   if (signedOut) log("[tapetum] not signed in: press L to sign in with your smartloop account");
   else if (sandbox.status === "none") log("[tapetum] no sandbox yet: press u to bring it all up (sandbox → GPU box → agent), p to pick the GPU first");
 }, 2_500);
-// `tapetum up` in a terminal lands here with --run up: start it, steps above the logs.
+// `t5m up` in a terminal lands here with --run up: start it, steps above the logs.
 const runArg = process.argv.indexOf("--run");
 if (runArg > 0 && process.argv[runArg + 1]) {
   if (process.argv[runArg + 1] === "up") startUp();
