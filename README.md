@@ -58,8 +58,8 @@ tapetum down         # delete the sandbox and the GPU box
 | `tapetum status` | The sandbox, the GPU box, and whether this machine is connected. Also what `tapetum` with no command shows. |
 | `tapetum stop` | Pause: the sandbox pauses and the GPU box stops, disk kept. `tapetum up` resumes. |
 | `tapetum down` | Delete the sandbox, the GPU box and its disk, and point `docent` back at the local agent. Asks first; `-y` skips the prompt. |
-| `tapetum open [off]` | Let the sandbox's own URL (the dashboard's Remote row) answer without the agent token, e.g. in a browser; anyone who learns the address can use your agent. `off` needs the token again. Also `:open` / `:close` in the dashboard. |
-| `tapetum token` | The agent token, for calling the sandbox's own URL (the dashboard's Remote row): `curl -H "Authorization: Bearer $(tapetum token)" <url>/health`. |
+| `tapetum open [off]` | Let the sandbox's direct URL answer without the agent token, e.g. in a browser; anyone who learns the address can use your agent. `off` needs the token again. Also `:open` / `:close` in the dashboard. |
+| `tapetum token` | The agent token, for calling the sandbox's direct URL: `curl -H "Authorization: Bearer $(tapetum token)" <url>/health`. |
 | `tapetum share [off]` | A public link to your agent's API, like ngrok's (see [Share links](#share-links)); `off` turns it off. |
 | `tapetum url [new]` | Your sandbox's own address, `https://<hash>.smartloop.ai` (see [Your address](#your-address)); `new` makes a new one. |
 | `tapetum logout` | Forget the sign-in on this machine. |

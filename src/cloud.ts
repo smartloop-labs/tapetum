@@ -498,7 +498,7 @@ function serveProxy(cloud: Cloud): void {
   createProxy(cloud, { say, wake }).listen(PORT, "127.0.0.1", () => {
     // Written once listening: a proxy that couldn't take the port leaves no pid.
     writeFileSync(join(STATE, "proxy.pid"), String(process.pid));
-    console.log(`tapetum proxy on http://127.0.0.1:${PORT} -> ${new URL(cloud.preview_url).host}`);
+    console.log(`tapetum proxy on http://127.0.0.1:${PORT} -> your sandbox`);
   });
 }
 
@@ -641,8 +641,8 @@ async function main(): Promise<void> {
       }
       return console.log("Your agent sandbox and its GPU box are being removed.");
     case "token": {
-      // The agent token, for calling the sandbox's own URL (the dashboard's
-      // Remote row): curl -H "Authorization: Bearer $(tapetum token)" <url>/health
+      // The agent token, for calling the sandbox's direct URL:
+      // curl -H "Authorization: Bearer $(tapetum token)" <url>/health
       const cloud = load<Cloud>(CLOUD_FILE);
       if (!cloud) throw new Error("no sandbox yet; run: tapetum up");
       return console.log(cloud.agent_token);
@@ -650,10 +650,8 @@ async function main(): Promise<void> {
     case "open": {
       const on = args[0] !== "off";
       const r = await openSandbox(on);
-      const cloud = load<Cloud>(CLOUD_FILE);
-      const url = cloud?.preview_url ?? "your sandbox's URL";
-      if (!on) return console.log(`Closed: ${url} needs the agent token again.`);
-      console.log(r.applied ? `Open: ${url} answers without the agent token.` : `Saved: ${url} opens when the sandbox next starts.`);
+      if (!on) return console.log("Closed: your sandbox's direct URL needs the agent token again.");
+      console.log(r.applied ? "Open: your sandbox's direct URL answers without the agent token." : "Saved: your sandbox's direct URL opens when the sandbox next starts.");
       return console.error("Anyone who learns that address can use your agent (billed to you). Close it: tapetum open off");
     }
     case "share": {
