@@ -287,6 +287,18 @@ async function up(): Promise<void> {
     log.step(`Starting the local proxy on localhost:${PORT}`);
     await startProxy();
     log.ok();
+    // A public https link, like ngrok's, made on every up that has none:
+    // many tools won't call http or localhost. Not having one doesn't stop
+    // the agent, so a failure here only says so.
+    if (!cur.sandbox.share_url) {
+      log.step("Making your public link");
+      try {
+        const link = await share();
+        log.ok(link ? `Public link: ${link}` : undefined);
+      } catch (e) {
+        log.fail(`no public link (${e instanceof Error ? e.message : e}); make one with: t5m share`);
+      }
+    }
   } catch (e) {
     log.fail(e instanceof Error ? e.message : String(e));
     log.stop();
@@ -671,6 +683,10 @@ async function main(): Promise<void> {
       }
       const cur = await getSandbox();
       const url = cur?.sandbox.url;
+      if (!url && cur?.sandbox.share_url) {
+        console.log(cur.sandbox.share_url);
+        return console.error("Your public link: your agent from any machine, no token (billed to you). A new one: t5m share");
+      }
       if (!url) return console.error(cur ? "Your sandbox has no address yet: it gets one as it starts." : "No sandbox: t5m up");
       console.log(url);
       if (cur?.sandbox.url_ready === false) return console.error("It answers once your sandbox is up (t5m up). A new one: t5m url new");

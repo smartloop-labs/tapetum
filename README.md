@@ -87,8 +87,11 @@ one, and the old one stops answering. A paused sandbox doesn't answer.
 
 ### Share links
 
-`:share` in the dashboard (or `t5m share`) makes a public link to your
-agent's API, like ngrok's: `https://api.smartloop.ai/v1/s/<random>`. Anyone
+Every `up` makes a public link to your agent's API if it has none, like
+ngrok's: `https://api.smartloop.ai/v1/s/<random>`, in the dashboard's URL row
+until your own address answers. Many tools won't call `http://` or
+`localhost`; this link is https from anywhere. `:share` in the dashboard (or
+`t5m share`) makes a new one. Anyone
 with it can call your agent with no sign-in, e.g.
 `curl https://api.smartloop.ai/v1/s/<random>/v1/models`, billed to your
 account. `:share` again replaces it with a new one; `:unshare` (or
