@@ -75,7 +75,7 @@ let wrap = true;
 /** The newest output line of the running command, shown in the header. */
 let cmdLine = "";
 
-let sandbox = { id: "-", status: "checking...", progress: "", url: "", address: "", share: "", open: false };
+let sandbox = { id: "-", status: "checking...", progress: "", url: "", address: "", ready: false, share: "", open: false };
 let box = { plan: "-", status: "-", gpu: "" };
 let proxy = "checking...";
 let signedOut = false;
@@ -91,8 +91,8 @@ async function sampleSandbox(): Promise<void> {
   try {
     const cur = await getSandbox();
     signedOut = false;
-    if (!cur) { sandbox = { id: "-", status: "none", progress: "", url: "", address: "", share: "", open: false }; box = { plan: "-", status: "-", gpu: box.gpu }; return; }
-    const next = { id: cur.sandbox.id, status: cur.sandbox.status, progress: cur.sandbox.progress ?? cur.sandbox.error ?? "", url: cur.sandbox.preview_url ?? "", address: cur.sandbox.url ?? "", share: cur.sandbox.share_url ?? "", open: cur.sandbox.open === true };
+    if (!cur) { sandbox = { id: "-", status: "none", progress: "", url: "", address: "", ready: false, share: "", open: false }; box = { plan: "-", status: "-", gpu: box.gpu }; return; }
+    const next = { id: cur.sandbox.id, status: cur.sandbox.status, progress: cur.sandbox.progress ?? cur.sandbox.error ?? "", url: cur.sandbox.preview_url ?? "", address: cur.sandbox.url ?? "", ready: cur.sandbox.url_ready !== false, share: cur.sandbox.share_url ?? "", open: cur.sandbox.open === true };
     const nextBox = { plan: cur.box?.plan ?? cur.sandbox.plan ?? "-", status: cur.box?.status ?? "-", gpu: box.gpu };
     // Every change of state goes to the logs too, so what happened stays
     // readable after the header has moved on.
@@ -1005,7 +1005,7 @@ function header(W: number): string[] {
     // The account's own address (<hash>.smartloop.ai, no token, from any
     // machine). Never the provider's preview URL: that is the proxy's
     // business, not something to hand out.
-    L("URL", sandbox.address ? fg(S.value, sandbox.address) : dim(sandbox.status === "none" || sandbox.status === "checking..." ? "-" : "set up as the sandbox starts")),
+    L("URL", sandbox.address ? fg(S.value, sandbox.address) + (sandbox.ready ? "" : dim("  answers once the sandbox is up")) : dim("-")),
     // The public link, when there is one (:share).
     L("Share", sandbox.share ? fg(S.ok, sandbox.share) : dim("none: :share makes one")),
     L("Plan", fg(S.value, plan) + dim("  for the next up")),
