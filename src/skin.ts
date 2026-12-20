@@ -75,24 +75,24 @@ export type Role = keyof typeof ROLES;
 export type Skin = Record<Role, Color> & { name: string };
 
 /**
- * The default skin, in pastel: NVIDIA's green, smartloop's lavender, pink
- * and pale blue (skins/default.yaml). k9s's own colors: skins/k9s.yaml.
+ * The default skin: GitHub Dark, Primer's dark colors (skins/default.yaml).
+ * Others ship beside it: catppuccin (Mocha), jade (Osaka Jade), pastel,
+ * k9s, light and mono; t in the dashboard cycles them.
  */
 const DEFAULTS: Record<Role, string> = {
-  logo: "#b5e07a", logoMid: "#cabdff", logoEnd: "#f9a8d4", logoShadow: "#8f86b8",
-  label: "#cabdff", value: "#f5f3ff", menuKey: "#b5e07a", menuNumKey: "#f9a8d4",
-  menuDesc: "#9ca3af", border: "#8f86b8", title: "#b5e07a", scope: "#f9a8d4",
-  counter: "#d3f4ff", filter: "#a7f3d0", crumbFg: "#1f1d2b", crumbBg: "#cabdff",
-  crumbActiveBg: "#b5e07a", flash: "#f9a8d4", promptCommand: "#cabdff", promptFilter: "#a7f3d0",
-  dialogBorder: "#f9a8d4", dangerFg: "#1f1d2b", dangerBg: "#fda4af", cancelBg: "#9ca3af",
-  ok: "#b5e07a", warn: "#fde68a", bad: "#fda4af", off: "#6b7280",
-  accent: "#d3f4ff", header: "#f5f3ff", rowOk: "#b5e07a", rowInfo: "#d3f4ff",
-  rowDim: "#8b8fa3", rowBad: "#fda4af", cursorFg: "#1f1d2b", cursorBg: "#cabdff",
-  describeKey: "#cabdff", describeValue: "#f5f3ff", logAgent: "#b5e07a", logModel: "#c4b5fd",
-  logTunnel: "#d3f4ff", logGate: "#a1a1aa", logSetup: "#a1a1aa", logTapetum: "#f9a8d4",
-  logSandbox: "#d3f4ff", logBox: "#c4b5fd", logModels: "#f9a8d4", logCommand: "#fde68a",
-  logError: "#fda4af",
-}
+  logo: "#58a6ff", logoMid: "#bc8cff", logoEnd: "#f778ba", logoShadow: "#484f58", label: "#79c0ff",
+  value: "#e6edf3", menuKey: "#58a6ff", menuNumKey: "#d2a8ff", menuDesc: "#8b949e",
+  border: "#3d444d", title: "#58a6ff", scope: "#d2a8ff", counter: "#ffa657", filter: "#7ee787",
+  crumbFg: "#0d1117", crumbBg: "#58a6ff", crumbActiveBg: "#3fb950", flash: "#ffa657",
+  promptCommand: "#79c0ff", promptFilter: "#7ee787", dialogBorder: "#f85149", dangerFg: "#ffffff",
+  dangerBg: "#da3633", cancelBg: "#484f58", ok: "#3fb950", warn: "#d29922", bad: "#f85149",
+  off: "#6e7681", accent: "#79c0ff", header: "#e6edf3", rowOk: "#3fb950", rowInfo: "#c9d1d9",
+  rowDim: "#6e7681", rowBad: "#f85149", cursorFg: "#ffffff", cursorBg: "#1f6feb",
+  describeKey: "#79c0ff", describeValue: "#e6edf3", logAgent: "#3fb950", logModel: "#d2a8ff",
+  logTunnel: "#79c0ff", logGate: "#8b949e", logSetup: "#8b949e", logTapetum: "#f778ba",
+  logSandbox: "#79c0ff", logBox: "#d2a8ff", logModels: "#ffa657", logCommand: "#d29922",
+  logError: "#f85149",
+};
 
 /** W3C color names (as k9s takes them). */
 const NAMES: Record<string, string> = {
@@ -220,6 +220,15 @@ export function chosenSkin(): string | undefined {
   } catch { /* none saved */ }
   for (const e of EXT) if (existsSync(join(CONFIG, "skin" + e))) return join(CONFIG, "skin" + e);
   return undefined;
+}
+
+/** The skins `t` cycles through, in order: the default, the featured ones, then the rest. */
+export const FEATURED = ["default", "catppuccin", "jade"];
+
+/** The skin after `current` in the cycle, round to the start. */
+export function nextSkin(current: string, all: string[]): string {
+  const order = [...FEATURED.filter((n) => all.includes(n) || n === "default"), ...all.filter((n) => !FEATURED.includes(n))];
+  return order[(order.indexOf(current) + 1) % order.length] ?? "default";
 }
 
 /** Remember `name` for the next start (what :skin does). */

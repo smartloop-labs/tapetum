@@ -1,0 +1,70 @@
+# Pastel (:skin pastel, or t to cycle): NVIDIA's green, smartloop's
+# lavender, pink and pale blue. Copy it to ~/.config/tapetum/skins/<name>.yaml,
+# change what you like, then in the dashboard :skin <name> (remembered), or
+# TAPETUM_SKIN=<name> t5m. Colors: a W3C name (dodgerblue), #rrggbb or #rgb,
+# or default (the terminal's own). Keys left out keep these colors; edits to
+# the skin in use show at once. The logo's blocks run logoColor → logoMidColor
+# → logoEndColor, left to right; logoShadowColor is its shadow strokes.
+t5m:
+  logoColor: "#b5e07a"
+  logoMidColor: "#cabdff"
+  logoEndColor: "#f9a8d4"
+  logoShadowColor: "#8f86b8"
+  info:
+    labelColor: "#cabdff"
+    valueColor: "#f5f3ff"
+  menu:
+    keyColor: "#b5e07a"
+    numKeyColor: "#f9a8d4"
+    descColor: "#9ca3af"
+  frame:
+    borderColor: "#8f86b8"
+    title:
+      fgColor: "#b5e07a"
+      scopeColor: "#f9a8d4"
+      counterColor: "#d3f4ff"
+      filterColor: "#a7f3d0"
+    crumbs:
+      fgColor: "#1f1d2b"
+      bgColor: "#cabdff"
+      activeColor: "#b5e07a"
+    status:
+      flashColor: "#f9a8d4"
+    prompt:
+      commandColor: "#cabdff"
+      filterColor: "#a7f3d0"
+  dialog:
+    borderColor: "#f9a8d4"
+    buttonFgColor: "#1f1d2b"
+    buttonDangerBgColor: "#fda4af"
+    buttonBgColor: "#9ca3af"
+  status:
+    okColor: "#b5e07a"
+    warnColor: "#fde68a"
+    errorColor: "#fda4af"
+    offColor: "#6b7280"
+    accentColor: "#d3f4ff"
+  views:
+    table:
+      headerColor: "#f5f3ff"
+      activeColor: "#b5e07a"
+      fgColor: "#d3f4ff"
+      dimColor: "#8b8fa3"
+      errorColor: "#fda4af"
+      cursorFgColor: "#1f1d2b"
+      cursorBgColor: "#cabdff"
+    describe:
+      keyColor: "#cabdff"
+      valueColor: "#f5f3ff"
+    logs:
+      agentColor: "#b5e07a"
+      modelColor: "#c4b5fd"
+      tunnelColor: "#d3f4ff"
+      gateColor: "#a1a1aa"
+      setupColor: "#a1a1aa"
+      tapetumColor: "#f9a8d4"
+      sandboxColor: "#d3f4ff"
+      boxColor: "#c4b5fd"
+      modelsColor: "#f9a8d4"
+      commandColor: "#fde68a"
+      errorColor: "#fda4af"

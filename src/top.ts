@@ -37,7 +37,7 @@ import {
   filterRows, layoutRow, logMatchesModel, MODEL_COLUMNS, modelRow, modelState, needsDownload, parseCommand,
   type Command, type Model, type Project,
 } from "./models.js";
-import { chosenSkin, defaultSkin, listSkins, loadSkin, saveSkinChoice, type Color, type Role, type Skin } from "./skin.js";
+import { chosenSkin, defaultSkin, listSkins, loadSkin, nextSkin, saveSkinChoice, type Color, type Role, type Skin } from "./skin.js";
 
 const PORT = Number(process.env.TAPETUM_AGENT_PORT ?? 38540);
 const LOG_KEEP = 2000;
@@ -784,6 +784,7 @@ function onKey(k: string): void {
       case "s": runCommand("stop"); break;
       case "\x04": askDown(); break; // ctrl-d, as k9s deletes
       case "L": exec({ kind: "login" }); break;
+      case "t": applySkin(nextSkin(S.name, listSkins(SKINS_DIR)), true); break;
       case "i": void signAgentIn(); break;
       case "r": runCommand("connect"); break;
       case "\x12": modelsNote = ""; void sampleModels(true); flash = "refreshing models"; break; // ctrl-r
@@ -952,7 +953,7 @@ function menu(): [string, string][] {
     help: [["j/k", "Scroll"], ["esc", "Back"]],
   };
   return [...own[v.kind], ["u", "Up"], ["s", "Stop"], ["ctrl-d", "Down"], ["p", "Plans"], ["L", "Login"],
-    ["i", "Agent sign-in"], ["r", "Reconnect"], [":", "Command"], ["?", "Help"], ["q", "Quit"]];
+    ["i", "Agent sign-in"], ["r", "Reconnect"], ["t", "Theme"], [":", "Command"], ["?", "Help"], ["q", "Quit"]];
 }
 
 const API_HOST = (() => { try { return new URL(process.env.TAPETUM_API ?? "https://api.smartloop.ai").host; } catch { return "?"; } })();
@@ -1153,6 +1154,7 @@ function helpBody(v: View, h: number): { head: string; inner: string[] } {
       ["D", "download it onto the GPU box"], ["x", "cancel its download"], ["d, enter", "describe it"], ["l", "its logs (0 there: all logs)"], ["/", "filter (!x: not x)"], ["ctrl-r", "refresh"]]],
     ["SANDBOX", [["u", "up: sandbox → GPU box → agent"], ["s", "stop (pause; disk kept)"], ["ctrl-d", "down: delete it all (asks)"], ["p", "pick the GPU plan"], ["L", "sign in"], ["i", "sign the agent in (web search)"], ["r", "reconnect docent"]]],
     ["GENERAL", [[":", "command: models logs plans use download skin share unshare newurl open close up [plan] stop down connect login signin help q q!"],
+      ["t", "next theme: GitHub Dark (default), Catppuccin, Jade, then the rest (saved)"],
       [":skin", "list the skins; :skin <name> switches (saved); edits to a skin file show at once"],
       [":open", "let the sandbox's direct URL answer without the agent token; :close needs it again"],
       [":newurl", "a new address for your sandbox (the URL row, <hash>.smartloop.ai); the old one stops answering"],

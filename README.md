@@ -108,19 +108,22 @@ account. `:share` again replaces it with a new one; `:unshare` (or
 | `:` | a command: `models`, `logs`, `plans`, `use [model]`, `download [model]`, `share`, `unshare`, `newurl`, `skin [name]`, `up [plan]`, `stop`, `down`, `connect`, `login`, `help`, `q` |
 | `u` `s` `ctrl-d` | up, stop, down (asks first) |
 | `p` | pick the GPU plan for the next up |
+| `t` | next theme: GitHub Dark, Catppuccin, Jade, then the rest (remembered) |
 | `Esc` | back · `?` every key · `q` quit |
 
 ### Skins
 
-Like k9s, the dashboard's colors come from a skin. `:skin` lists them and
-`:skin <name>` switches (remembered for next time); `TAPETUM_SKIN=<name> t5m`
-picks one for a run. tapetum ships `default` (pastel: NVIDIA's green,
-smartloop's lavender and pink), `k9s` (k9s's own colors), `mono` and `light`
-(for a light terminal). Your own go in `~/.config/tapetum/skins/<name>.yaml` (or `.json`):
-copy [`skins/default.yaml`](skins/default.yaml), which lists every key, and
-change what you like. Colors are W3C names (`dodgerblue`), `#rrggbb`, or
-`default` for the terminal's own; keys you leave out keep the default's. Edits
-to the skin in use show at once.
+Like k9s, the dashboard's colors come from a skin. `t` cycles them:
+`default` (GitHub Dark), `catppuccin` (Mocha), `jade` (Osaka Jade), then the
+rest, and remembers the one you stop on. `:skin` lists them and `:skin <name>`
+switches; `TAPETUM_SKIN=<name> t5m` picks one for a run. Also shipped: `pastel`
+(NVIDIA's green, smartloop's lavender and pink), `k9s` (k9s's own colors),
+`mono` and `light` (for a light terminal). Your own go in
+`~/.config/tapetum/skins/<name>.yaml` (or `.json`): copy
+[`skins/default.yaml`](skins/default.yaml), which lists every key, and change
+what you like. Colors are W3C names (`dodgerblue`), `#rrggbb`, or `default`
+for the terminal's own; keys you leave out keep the default's. Edits to the
+skin in use show at once.
 
 ## How it works
 
