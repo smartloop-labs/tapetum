@@ -650,16 +650,16 @@ function askDown(): void {
   confirming = true;
 }
 
-/** Let the Remote URL answer without the agent token, or need it again. */
+/** Let the sandbox's direct URL answer without the agent token, or need it again. */
 async function setOpen(open: boolean): Promise<void> {
-  flash = open ? "opening the Remote URL…" : "closing the Remote URL…";
+  flash = open ? "opening the direct URL…" : "closing the direct URL…";
   render();
   try {
     const r = await openSandbox(open);
     sandbox.open = r.open;
-    if (!open) log("[tapetum] ✔ Remote URL closed: it needs the agent token again");
-    else log(`[tapetum] ✔ Remote URL ${r.applied ? "open" : "opens at the next start"}: no agent token needed (anyone with the address can use your agent; :close closes it)`);
-    flash = open ? "Remote URL open" : "Remote URL closed";
+    if (!open) log("[tapetum] ✔ direct URL closed: it needs the agent token again");
+    else log(`[tapetum] ✔ direct URL ${r.applied ? "open" : "opens at the next start"}: no agent token needed (anyone with the address can use your agent; :close closes it)`);
+    flash = open ? "direct URL open" : "direct URL closed";
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     log(`[tapetum] ✘ ${open ? "open" : "close"}: ${msg}`);
@@ -1003,11 +1003,9 @@ function header(W: number): string[] {
     // token), and in the cloud, where a call needs the agent token.
     L("API", fg(S.value, `http://localhost:${PORT}`) + "  " + (proxy.startsWith("up") ? fg(S.ok, proxy) : fg(sandbox.status === "running" ? S.bad : S.off, proxy))),
     // The account's own address (<hash>.smartloop.ai, no token, from any
-    // machine); until it has one, the sandbox's preview URL, which needs the
-    // agent token (the local proxy and a share link add it) unless opened.
-    sandbox.address
-      ? L("URL", fg(S.value, sandbox.address))
-      : L("Remote", sandbox.url ? fg(S.value, sandbox.url) + (sandbox.open ? fg(S.warn, "  open") : "") : dim("-")),
+    // machine). Never the provider's preview URL: that is the proxy's
+    // business, not something to hand out.
+    L("URL", sandbox.address ? fg(S.value, sandbox.address) : dim(sandbox.status === "none" || sandbox.status === "checking..." ? "-" : "set up as the sandbox starts")),
     // The public link, when there is one (:share).
     L("Share", sandbox.share ? fg(S.ok, sandbox.share) : dim("none: :share makes one")),
     L("Plan", fg(S.value, plan) + dim("  for the next up")),
@@ -1153,8 +1151,7 @@ function helpBody(v: View, h: number): { head: string; inner: string[] } {
     ["SANDBOX", [["u", "up: sandbox → GPU box → agent"], ["s", "stop (pause; disk kept)"], ["ctrl-d", "down: delete it all (asks)"], ["p", "pick the GPU plan"], ["L", "sign in"], ["i", "sign the agent in (web search)"], ["r", "reconnect docent"]]],
     ["GENERAL", [[":", "command: models logs plans use download skin share unshare newurl open close up [plan] stop down connect login signin help q q!"],
       [":skin", "list the skins; :skin <name> switches (saved); edits to a skin file show at once"],
-      ["Remote", "the sandbox's own URL: call it with the agent token (tapetum token), or :open it"],
-      [":open", "let the Remote URL answer without the agent token (a browser can open it); :close needs it again"],
+      [":open", "let the sandbox's direct URL answer without the agent token; :close needs it again"],
       [":newurl", "a new address for your sandbox (the URL row, <hash>.smartloop.ai); the old one stops answering"],
       [":share", "a public link to your agent's API, like ngrok's (again: a new one); :unshare turns it off"], ["esc", "back"], ["?", "this help"], ["q", "quit"]]],
   ];

@@ -20,9 +20,9 @@
 #   tapetum down       end the sandbox and delete the GPU box and its disk
 #                      (asks first; -y to skip); docent local again
 #   tapetum connect    reconnect docent to your running sandbox (the local proxy)
-#   tapetum token      the agent token, for the sandbox's own (Remote) URL:
+#   tapetum token      the agent token, for the sandbox's direct URL:
 #                      curl -H "Authorization: Bearer $(tapetum token)" <url>/health
-#   tapetum open       let the sandbox's own (Remote) URL answer without the agent
+#   tapetum open       let the sandbox's direct URL answer without the agent
 #                      token, e.g. in a browser (`open off`: token needed again)
 #   tapetum share      a public link to your agent's API, like ngrok's: no sign-in,
 #                      a random URL (again: a new one; `share off`: none)
