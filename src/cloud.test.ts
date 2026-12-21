@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { test } from "node:test";
-import { createProxy } from "./cloud.js";
+import { createProxy, withWorkspace } from "./cloud.js";
 
 // A stand-in for the sandbox's gate: answers only the agent token, and
 // streams its reply in pieces (as the agent's SSE does).
@@ -195,4 +195,16 @@ test("the proxy wakes a sandbox that doesn't answer, on work and not on health c
     proxy.close();
     sb.close();
   }
+});
+
+test("-w names the workspace on the sandbox routes only", () => {
+  assert.equal(withWorkspace("/v1/sandbox", "research"), "/v1/sandbox?workspace=research");
+  assert.equal(withWorkspace("/v1/sandbox/telemetry?lines=200", "my ws"), "/v1/sandbox/telemetry?lines=200&workspace=my%20ws");
+  assert.equal(withWorkspace("/v1/sandbox/conversation?session=s&dir=d", "a"), "/v1/sandbox/conversation?session=s&dir=d&workspace=a");
+  // Without one, the API's default.
+  assert.equal(withWorkspace("/v1/sandbox", ""), "/v1/sandbox");
+  // Not the account's routes, nor the plan list.
+  assert.equal(withWorkspace("/v1/workspaces", "a"), "/v1/workspaces");
+  assert.equal(withWorkspace("/v1/sandbox/plans", "a"), "/v1/sandbox/plans");
+  assert.equal(withWorkspace("/v1/sandboxes", "a"), "/v1/sandboxes");
 });

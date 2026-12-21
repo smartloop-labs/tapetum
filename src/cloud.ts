@@ -42,6 +42,37 @@ interface Auth {
 export interface Cloud {
   preview_url: string;
   agent_token: string;
+  /** The workspace whose sandbox it is (the proxy serves that one). */
+  workspace?: string;
+}
+/** A workspace as the API answers it: each its own sandbox, box and address. */
+export interface Workspace {
+  id: string;
+  name: string;
+  description: string | null;
+  /** The base (decision) model its sandbox uses; null for slp's default. */
+  base_model?: string | null;
+  /** The embedding GGUF's file name; null for slp's default. */
+  embedding_model?: string | null;
+  default: boolean;
+  url: string | null;
+  url_ready: boolean;
+  /** Its sandbox's status, or null for none. */
+  status: string | null;
+}
+
+/**
+ * The workspace this run is for: `-w <name>` (the t5m script exports it as
+ * TAPETUM_WORKSPACE), else the account's default (the API's choice).
+ */
+export function workspaceName(): string {
+  return process.env.TAPETUM_WORKSPACE?.trim() ?? "";
+}
+
+/** `path` with ?workspace= when this run names one and it is a sandbox route. */
+export function withWorkspace(path: string, ws = workspaceName()): string {
+  if (!ws || !/^\/v1\/sandbox(\/|\?|$)/.test(path) || path.startsWith("/v1/sandbox/plans")) return path;
+  return `${path}${path.includes("?") ? "&" : "?"}workspace=${encodeURIComponent(ws)}`;
 }
 export interface Sandbox {
   id: string;
@@ -85,6 +116,138 @@ export async function openSandbox(open: boolean): Promise<{ open: boolean; appli
  */
 export async function newUrl(): Promise<string | null> {
   return (await api<{ url: string | null }>("POST", "/v1/sandbox/url")).url;
+}
+
+// ------------------------------------------------------------- workspaces
+
+export async function listWorkspaces(): Promise<Workspace[]> {
+  return (await api<{ workspaces: Workspace[] }>("GET", "/v1/workspaces")).workspaces;
+}
+
+const wsPath = (name: string) => `/v1/workspaces/${encodeURIComponent(name)}`;
+
+/**
+ * Whether the local proxy (and so plain `docent`) is for this run's
+ * workspace: what stop and down end on this machine only then.
+ */
+export async function servesThis(): Promise<boolean> {
+  const cloud = load<Cloud>(CLOUD_FILE);
+  if (!cloud) return false;
+  const want = workspaceName();
+  if (cloud.workspace && want) return cloud.workspace.toLowerCase() === want.toLowerCase();
+  // Named on one side only: ask which one the default is.
+  const def = (await listWorkspaces()).find((w) => w.default)?.name;
+  return (cloud.workspace ?? def)?.toLowerCase() === (want || def)?.toLowerCase();
+}
+
+function workspaceLine(w: Workspace, proxied: string | undefined): string {
+  const state = w.status === "running" && w.url_ready ? "running" : w.status === "running" || w.status === "pending" ? "starting" : w.status ?? "stopped";
+  const marks = [w.default ? "default" : "", proxied?.toLowerCase() === w.name.toLowerCase() ? "docent" : ""].filter(Boolean).join(", ");
+  return `${w.default ? "*" : " "} ${w.name.padEnd(16)} ${state.padEnd(9)} ${(w.url ?? "-").padEnd(42)} ${marks ? `(${marks}) ` : ""}${w.description ?? ""}`.trimEnd();
+}
+
+const NEW_USAGE = "t5m workspace new <name> [-d <text>] [--base-model <m>] [--embedding-model <file.gguf>] [--default]";
+const EDIT_USAGE = "t5m workspace edit <name> [--name <n>] [-d <text>] [--base-model <m>|default] [--embedding-model <f>|default]";
+
+function modelsLine(w: Workspace): string {
+  return `${w.base_model ?? "default"}, embeddings ${w.embedding_model ?? "default"}`;
+}
+
+/** `t5m workspace ...`: list, make, choose the default, describe, remove. */
+async function workspaceCommand(args: string[]): Promise<void> {
+  const [sub = "ls", ...rest] = args;
+  // -d <text> / --description <text>, --default: anywhere after the name.
+  const flag = (names: string[]) => {
+    const i = rest.findIndex((a) => names.includes(a));
+    if (i < 0) return undefined;
+    const v = rest[i + 1];
+    rest.splice(i, 2);
+    return v ?? "";
+  };
+  const has = (name: string) => {
+    const i = rest.indexOf(name);
+    if (i >= 0) rest.splice(i, 1);
+    return i >= 0;
+  };
+  switch (sub) {
+    case "ls":
+    case "list": {
+      const list = await listWorkspaces();
+      const proxied = load<Cloud>(CLOUD_FILE)?.workspace;
+      for (const w of list) {
+        console.log(workspaceLine(w, proxied));
+        if (w.base_model || w.embedding_model) console.log(`    models: ${modelsLine(w)}`);
+      }
+      return console.error("* the default (t5m and Studio use it without -w). Docent: /workspace picks one.");
+    }
+    case "new":
+    case "create": {
+      const description = flag(["-d", "--description"]);
+      const base_model = flag(["--base-model", "-m"]);
+      const embedding_model = flag(["--embedding-model", "-e"]);
+      const makeDefault = has("--default");
+      const [name] = rest;
+      if (!name) throw new Error(`usage: ${NEW_USAGE}`);
+      const r = await api<{ workspace: Workspace }>("POST", "/v1/workspaces", {
+        name,
+        description: description ?? null,
+        base_model: base_model ?? null,
+        embedding_model: embedding_model ?? null,
+        default: makeDefault,
+      });
+      console.log(workspaceLine(r.workspace, undefined));
+      return console.error(`Made. Start it with: t5m up -w ${r.workspace.name}`);
+    }
+    case "use":
+    case "default": {
+      const [name] = rest;
+      if (!name) throw new Error("usage: t5m workspace use <name>");
+      const r = await api<{ workspace: Workspace }>("PATCH", wsPath(name), { default: true });
+      return console.log(`${r.workspace.name} is your default workspace: t5m and Studio use it without -w.`);
+    }
+    case "edit":
+    case "rename":
+    case "describe": {
+      const description = flag(["-d", "--description"]);
+      const base_model = flag(["--base-model", "-m"]);
+      const embedding_model = flag(["--embedding-model", "-e"]);
+      const newName = sub === "rename" ? rest[1] : flag(["--name"]);
+      const [name] = rest;
+      if (!name || (description === undefined && base_model === undefined && embedding_model === undefined && !newName)) {
+        throw new Error(`usage: ${EDIT_USAGE}`);
+      }
+      const body: Record<string, unknown> = {};
+      if (newName) body.name = newName;
+      if (description !== undefined) body.description = description || null;
+      // "" (or "default") goes back to slp's own model.
+      const model = (v: string) => (v === "" || v === "default" ? null : v);
+      if (base_model !== undefined) body.base_model = model(base_model);
+      if (embedding_model !== undefined) body.embedding_model = model(embedding_model);
+      const r = await api<{ workspace: Workspace }>("PATCH", wsPath(name), body);
+      console.log(workspaceLine(r.workspace, load<Cloud>(CLOUD_FILE)?.workspace));
+      if (base_model !== undefined || embedding_model !== undefined) {
+        console.error(`Models: ${modelsLine(r.workspace)}. They apply from its next sandbox (t5m down -w ${r.workspace.name}, then up).`);
+      }
+      return;
+    }
+    case "rm":
+    case "delete": {
+      const yes = has("-y");
+      const [name] = rest;
+      if (!name) throw new Error("usage: t5m workspace rm <name> [-y]");
+      if (!yes) throw new Error(`this ends ${name}'s sandbox, deletes its GPU box and disk, and its address stops answering; run again with -y`);
+      const cloud = load<Cloud>(CLOUD_FILE);
+      await api("DELETE", wsPath(name));
+      if (cloud?.workspace?.toLowerCase() === name.toLowerCase()) {
+        await stopProxy();
+        rmSync(CLOUD_FILE, { force: true });
+        rmSync(STOPPED_FILE, { force: true });
+      }
+      return console.log(`Workspace ${name} is being removed.`);
+    }
+    default:
+      throw new Error(`usage: t5m workspace [ls | ${NEW_USAGE.slice(14)} | use <name> | ${EDIT_USAGE.slice(14)} | rm <name> -y]`);
+  }
 }
 
 /** An error already shown to the user (as a [FAILED] line). */
@@ -140,7 +303,7 @@ export async function apiRaw(method: string, path: string, body?: string | Uint8
   let auth = load<Auth>(AUTH_FILE);
   if (!auth) throw new ApiError(401, "not signed in; run: t5m login");
   const call = (a: Auth) =>
-    fetch(`${API}${path}`, {
+    fetch(`${API}${withWorkspace(path)}`, {
       method,
       headers: {
         authorization: `Bearer ${a.access_token}`,
@@ -236,10 +399,11 @@ async function login(): Promise<void> {
   console.log(`Signed in${email ? ` as ${email}` : ""}.`);
 }
 
-export async function getSandbox(): Promise<{ sandbox: Sandbox; box: { status: string; plan: string; ip: string | null } | null } | null> {
+type Box = { status: string; plan: string; ip: string | null };
+export async function getSandbox(): Promise<{ sandbox: Sandbox; box: Box | null; workspace?: Workspace | null } | null> {
   try {
-    const r = await api<{ sandbox: Sandbox | null; box: { status: string; plan: string; ip: string | null } | null }>("GET", "/v1/sandbox");
-    return r.sandbox ? { sandbox: r.sandbox, box: r.box ?? null } : null;
+    const r = await api<{ sandbox: Sandbox | null; box: Box | null; workspace?: Workspace }>("GET", "/v1/sandbox");
+    return r.sandbox ? { sandbox: r.sandbox, box: r.box ?? null, workspace: r.workspace ?? null } : null;
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) return null;
     throw e;
@@ -274,7 +438,7 @@ async function up(): Promise<void> {
       const sb = cur.sandbox;
       if (sb.status === "failed") throw new Error(sb.error ?? "setup failed");
       if (sb.status === "running" && sb.preview_url && sb.agent_token) {
-        save(CLOUD_FILE, { preview_url: sb.preview_url, agent_token: sb.agent_token } satisfies Cloud);
+        save(CLOUD_FILE, { preview_url: sb.preview_url, agent_token: sb.agent_token, workspace: cur.workspace?.name } satisfies Cloud);
         break;
       }
       const text = stepText(sb.progress, sb.status);
@@ -503,10 +667,12 @@ export interface ProxyOptions {
 }
 
 function serveProxy(cloud: Cloud): void {
+  // Its calls (waking, conversations) are for the workspace it serves.
+  if (cloud.workspace) process.env.TAPETUM_WORKSPACE = cloud.workspace;
   const say = (l: string) => console.log(`[tapetum] ${l}`);
   const wake = async () => {
     const c = await wakeSandbox({ say });
-    if (c) save(CLOUD_FILE, c);
+    if (c) save(CLOUD_FILE, { ...c, workspace: cloud.workspace });
     return c;
   };
   createProxy(cloud, { say, wake }).listen(PORT, "127.0.0.1", () => {
@@ -619,8 +785,10 @@ async function stopProxy(): Promise<void> {
 
 async function status(): Promise<void> {
   const cur = await getSandbox();
-  if (!cur) return console.log("No agent sandbox. Start one with: t5m up");
+  const w = workspaceName();
+  if (!cur) return console.log(`No agent sandbox${w ? ` in ${w}` : ""}. Start one with: t5m up${w ? ` -w ${w}` : ""}`);
   const sb = cur.sandbox;
+  if (cur.workspace) console.log(`Workspace ${cur.workspace.name}${cur.workspace.default ? " (default)" : ""}${cur.workspace.url ? `: ${cur.workspace.url}` : ""}`);
   console.log(`Sandbox ${sb.id}: ${sb.status}${sb.progress ? ` (${sb.progress})` : ""}${sb.error ? ` - ${sb.error}` : ""}`);
   if (cur.box) console.log(`GPU box (${cur.box.plan}): ${cur.box.status}`);
   console.log(`Local agent: ${(await healthy()) ? `http://localhost:${PORT}` : "not connected (t5m up)"}`);
@@ -638,22 +806,38 @@ async function main(): Promise<void> {
       return up();
     case "status":
       return status();
-    case "stop":
-      await stopProxy();
-      // Paused on purpose: a proxy started later leaves it paused.
-      save(STOPPED_FILE, { at: new Date().toISOString() });
+    case "stop": {
+      // The proxy only when it serves this workspace: another's keeps going.
+      const local = await servesThis();
+      if (local) {
+        await stopProxy();
+        // Paused on purpose: a proxy started later leaves it paused.
+        save(STOPPED_FILE, { at: new Date().toISOString() });
+      }
       await api("POST", "/v1/sandbox/pause", {});
-      return console.log("Paused. Wake it with: t5m up");
-    case "down":
-      await stopProxy();
-      rmSync(CLOUD_FILE, { force: true });
-      rmSync(STOPPED_FILE, { force: true });
+      return console.log(`Paused. Wake it with: t5m up${workspaceName() ? ` -w ${workspaceName()}` : ""}`);
+    }
+    case "down": {
+      if (await servesThis()) {
+        await stopProxy();
+        rmSync(CLOUD_FILE, { force: true });
+        rmSync(STOPPED_FILE, { force: true });
+      }
       try {
         await api("DELETE", "/v1/sandbox");
       } catch (e) {
         if (!(e instanceof ApiError && e.status === 404)) throw e;
       }
-      return console.log("Your agent sandbox and its GPU box are being removed.");
+      return console.log("Its agent sandbox and GPU box are being removed; a new up starts fresh at once.");
+    }
+    case "serves":
+      // For the t5m script: exit 0 when the local proxy is this workspace's.
+      process.exitCode = (await servesThis()) ? 0 : 1;
+      return;
+    case "workspace":
+    case "workspaces":
+    case "ws":
+      return workspaceCommand(args);
     case "token": {
       // The agent token, for calling the sandbox's direct URL:
       // curl -H "Authorization: Bearer $(t5m token)" <url>/health
@@ -699,7 +883,7 @@ async function main(): Promise<void> {
       return serveProxy(cloud);
     }
     default:
-      console.error("Usage: tsx src/cloud.ts <login|logout|up|status|stop|down|open [off]|share [off]|url [new]|token|proxy [--detach]>");
+      console.error("Usage: tsx src/cloud.ts <login|logout|up|status|stop|down|open [off]|share [off]|url [new]|token|workspace ...|serves|proxy [--detach]>");
       process.exit(2);
   }
 }

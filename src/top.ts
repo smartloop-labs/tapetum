@@ -29,7 +29,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, readFileSync, unwatchFile, watchFile } from "node:fs";
 import { join } from "node:path";
-import { api, deviceLogin, getSandbox, healthy, newUrl, openSandbox, share, type DeviceCode } from "./cloud.js";
+import { api, deviceLogin, getSandbox, healthy, newUrl, openSandbox, share, workspaceName, type DeviceCode } from "./cloud.js";
 import { cellWidth, clean, newLines, readable, width } from "./loglines.js";
 import { frameDiff } from "./screen.js";
 import { splitKeys } from "./keys.js";
@@ -88,10 +88,14 @@ async function sampleProxy(): Promise<void> {
   else proxy = sandbox.status === "running" ? "not connected (r reconnects)" : "down";
 }
 
+/** The workspace shown: -w's, else the default's name once the API says it. */
+let workspace = workspaceName() || "default";
+
 async function sampleSandbox(): Promise<void> {
   try {
     const cur = await getSandbox();
     signedOut = false;
+    if (cur?.workspace) workspace = cur.workspace.name;
     if (!cur) { sandbox = { id: "-", status: "none", progress: "", url: "", address: "", ready: false, share: "", open: false }; box = { plan: "-", status: "-", gpu: box.gpu }; return; }
     const next = { id: cur.sandbox.id, status: cur.sandbox.status, progress: cur.sandbox.progress ?? cur.sandbox.error ?? "", url: cur.sandbox.preview_url ?? "", address: cur.sandbox.url ?? "", ready: cur.sandbox.url_ready !== false, share: cur.sandbox.share_url ?? "", open: cur.sandbox.open === true };
     const nextBox = { plan: cur.box?.plan ?? cur.sandbox.plan ?? "-", status: cur.box?.status ?? "-", gpu: box.gpu };
@@ -999,7 +1003,7 @@ function header(W: number): string[] {
   const L = (label: string, value: string) => fg(S.label, `${label}:`.padEnd(9)) + " " + value;
   const progress = sandbox.status !== "running" && sandbox.progress ? dim(`  ${sandbox.progress}`) : "";
   const left = [
-    L("Context", fg(S.value, bold("smartloop")) + dim(` ${API_HOST}`)),
+    L("Context", fg(S.value, bold("smartloop")) + dim(` ${API_HOST}`) + "  " + fg(S.label, "workspace ") + fg(S.value, workspace)),
     L("Sandbox", fg(sbColor, sandbox.status) + " " + dim(sandbox.id) + progress),
     L("Box", fg(boxColor, box.status) + " " + fg(S.value, box.plan) + (box.gpu ? dim(`  ${box.gpu}`) : "")),
     // The agent's API: on this machine through the proxy (it adds the

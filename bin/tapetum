@@ -28,6 +28,16 @@
 #                      a random URL (again: a new one; `share off`: none)
 #   t5m url            your sandbox's own address, https://<hash>.smartloop.ai:
 #                      no token, from any machine (`url new`: a new one)
+#   t5m workspace      your workspaces: each its own sandbox, GPU box and
+#                      https://<hash>.smartloop.ai, several running at once
+#                      (`workspace new <name> [-d <text>] [--base-model <m>]
+#                      [--embedding-model <file.gguf>] [--default]`, `use <name>`
+#                      makes it the default, `edit <name> [--name <n>] [-d <text>]
+#                      [--base-model <m>|default] [--embedding-model <f>|default]`,
+#                      `rm <name> -y`); Docent picks one with /workspace
+#   -w <name>          with up, stop, down, status, url, share, open, connect or
+#                      the dashboard: that workspace, not the default
+#                      (also TAPETUM_WORKSPACE)
 #   t5m logout         forget the sign-in on this machine
 #   t5m version        the installed version (also -v, --version)
 #   t5m help           this help (also -h, --help)
@@ -124,8 +134,21 @@ usage() { sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//' | sed "s/^tape
 
 # No command: the dashboard in a terminal, the status otherwise.
 if [ -z "${1:-}" ] && [ -t 0 ] && [ -t 1 ]; then set -- top; fi
+# -w <name> / --workspace <name>, anywhere: the workspace the command is for.
+args=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -w|--workspace)
+      [ -n "${2:-}" ] || { echo "tapetum: -w needs a workspace name (t5m workspace lists them)" >&2; exit 1; }
+      export TAPETUM_WORKSPACE="$2"; shift 2 ;;
+    --workspace=*) export TAPETUM_WORKSPACE="${1#*=}"; shift ;;
+    *) args+=("$1"); shift ;;
+  esac
+done
+set -- ${args[@]+"${args[@]}"}
 cmd="${1:-status}"; shift || true
 case "$cmd" in
+  workspace|workspaces|ws) cloud workspace "$@" ;;
   login|logout|status) cloud "$cmd" ;;
   share) cloud share "$@" ;;
   url) cloud url "$@" ;;
@@ -152,14 +175,16 @@ case "$cmd" in
     echo "(in terminals already open, run 'hash -r' first)"
     echo "Local once: TAPETUM_LOCAL=1 docent   Pause: t5m stop   Remove everything: t5m down"
     ;;
-  stop) remove_shim; cloud stop ;;
+  # Docent goes local only when the workspace stopped is the one it used.
+  stop) if cloud serves; then remove_shim; fi; cloud stop ;;
   down)
     if [ "${1:-}" != "-y" ]; then
-      echo "This ends your agent sandbox, deletes its GPU box and disk (anything on them is lost),"
-      echo "and switches docent back to local."
+      which="your"; [ -n "${TAPETUM_WORKSPACE:-}" ] && which="workspace $TAPETUM_WORKSPACE:"
+      echo "This ends $which agent sandbox, deletes its GPU box and disk (anything on them is lost),"
+      echo "and switches docent back to local if it was using it."
       read -r -p "Continue? [y/N] " ans; [[ "$ans" =~ ^[Yy] ]] || { echo "Nothing changed."; exit 0; }
     fi
-    remove_shim
+    if cloud serves; then remove_shim; fi
     cloud down
     ;;
   help|-h|--help) usage ;;
