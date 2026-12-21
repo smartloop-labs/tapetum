@@ -1,6 +1,6 @@
 {
   "name": "tapetum",
-  "version": "0.5.7",
+  "version": "0.5.8",
   "private": true,
   "type": "module",
   "description": "Local AI, without the hardware: Docent on your machine, its agent in a cloud sandbox next to a GPU box, run and billed by your smartloop account",

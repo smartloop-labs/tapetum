@@ -961,22 +961,18 @@ function menu(): [string, string][] {
 const API_HOST = (() => { try { return new URL(process.env.TAPETUM_API ?? "https://api.smartloop.ai").host; } catch { return "?"; } })();
 
 /**
- * t5m (tapetum: t, five letters, m; as kubernetes is k8s), in the 90s BBS
- * "ANSI Shadow" letters: the blocks in a gradient across the logo, the
- * shadow strokes in their own color (skin: logoColor → logoMidColor →
- * logoEndColor, logoShadowColor).
+ * t5m (tapetum: t, five letters, m; as kubernetes is k8s): two rows of half
+ * blocks in a gradient across the mark (skin: logoColor → logoMidColor →
+ * logoEndColor), and what it is under it.
  */
 const LOGO_BIG = [
-  // The ANSI Shadow 5 is drawn as its S: this one has a shorter middle bar
-  // and a rounded bowl, so it reads as a 5.
-  "████████╗ ███████╗ ███╗   ███╗",
-  "╚══██╔══╝ ██╔════╝ ████╗ ████║",
-  "   ██║    ██████╗  ██╔████╔██║",
-  "   ██║    ╚════██╗ ██║╚██╔╝██║",
-  "   ██║    ██████╔╝ ██║ ╚═╝ ██║",
-  "   ╚═╝    ╚═════╝  ╚═╝     ╚═╝",
+  "▀█▀ █▀▀ █▀▄▀█",
+  " █  ▀▀▄ █ ▀ █",
+  " ▀  ▀▀  ▀   ▀",
 ]
-const logoWidth = (l: string[]) => Math.max(...l.map((r) => [...r].length));
+/** Under the mark, dim. */
+const TAGLINE = ["Local AI,", "without the hardware"];
+const logoWidth = (l: string[]) => Math.max(...l.map((r) => [...r].length), ...TAGLINE.map((t) => t.length));
 
 /** A logo row painted: blocks by the gradient, the rest in the shadow color. */
 function paintLogo(row: string, width: number): string {
@@ -1046,7 +1042,8 @@ function header(W: number): string[] {
   return left.map((l, r) => {
     let mid = "";
     for (let ci = 0; ci < fitCols; ci++) mid += fit(cols[ci][r]?.[0] ?? "", colW[ci]);
-    const mark = logoW ? paintLogo(logo[r] ?? "", LOGO_W) + " " : "";
+    const tag = TAGLINE[r - logo.length - 1];
+    const mark = !logoW ? "" : r < logo.length ? paintLogo(logo[r], LOGO_W) + " " : tag ? dim(tag.padEnd(LOGO_W)) + " " : "";
     // The hints and the logo at fixed columns (a cursor move), so a symbol a
     // terminal draws narrower or wider than counted can't shift them.
     return fit(l, LW - 1) + " " + (MW ? `\x1b[${LW + 1}G` + fit(mid, MW) : "") + (logoW ? `\x1b[${W - logoW + 1}G` + mark : "");
