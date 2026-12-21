@@ -62,6 +62,12 @@ t5m down         # delete the sandbox and the GPU box
 | `t5m token` | The agent token, for calling the sandbox's direct URL: `curl -H "Authorization: Bearer $(t5m token)" <url>/health`. |
 | `t5m share [off]` | A public link to your agent's API, like ngrok's (see [Share links](#share-links)); `off` turns it off. |
 | `t5m url [new]` | Your sandbox's own address, `https://<hash>.smartloop.ai` (see [Your address](#your-address)); `new` makes a new one. |
+| `t5m workspace [ls]` | Your workspaces: each its own sandbox, GPU box and address (see [Workspaces](#workspaces)). |
+| `t5m workspace new <name> [-d <text>] [--default]` | Make one, with an optional description. |
+| `t5m workspace use <name>` | Make it your default: t5m and Studio use it without `-w`. |
+| `t5m workspace edit <name> [--name <n>] [-d <text>]` | Rename it or change its description. |
+| `t5m workspace rm <name> -y` | End its sandbox, delete its GPU box and disk, and take its address down. |
+| `-w <name>` | With `up`, `stop`, `down`, `status`, `url`, `share`, `open`, `connect` or the dashboard: that workspace instead of the default (also `TAPETUM_WORKSPACE`). |
 | `t5m logout` | Forget the sign-in on this machine. |
 | `t5m version` | The installed version (also `-v`, `--version`). |
 | `t5m help` | The commands, with the installed version (also `-h`, `--help`). |
@@ -75,12 +81,31 @@ dashboard: your agent's models in a table, logs, and the agent's API URL,
 `http://localhost:38540` on this machine (the proxy adds the agent token, so
 any HTTP client can call it).
 
+### Workspaces
+
+Your account has workspaces, each with a name, an optional description, its
+own sandbox and GPU box, and its own address. Several can run at once:
+
+```sh
+t5m workspace new research -d "Long runs on the big box"
+t5m up -w research          # its sandbox and box, beside the default's
+t5m workspace               # * marks the default
+t5m workspace use research  # the default from now on
+```
+
+Without `-w`, a command is for your default workspace (the first is named
+`default`). In Docent, `/workspace` lists them and talks to the one you pick
+at its address. The local proxy (`http://localhost:38540`, and plain `docent`)
+follows the workspace you last brought up; stopping another one leaves it be.
+`down` then `up` starts a new sandbox and box at once: the old box finishes
+deleting on its own.
+
 ### Your address
 
-Your sandbox has its own address, `https://<hash>.smartloop.ai`, shown in the
+Each workspace has its own address, `https://<hash>.smartloop.ai`, shown in the
 dashboard's URL row (or `t5m url`). It needs no token: start the sandbox
 on one machine and point Docent, or any HTTP client, at the address from
-another. The hash is made from your account, so the address stays the same
+another. The hash is made from the workspace, so the address stays the same
 from one sandbox to the next. Anyone who has it can use your agent while the
 sandbox runs (billed to you): `:newurl` (or `t5m url new`) makes a new
 one, and the old one stops answering. A paused sandbox doesn't answer.
