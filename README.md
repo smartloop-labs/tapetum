@@ -63,9 +63,9 @@ t5m down         # delete the sandbox and the GPU box
 | `t5m share [off]` | A public link to your agent's API, like ngrok's (see [Share links](#share-links)); `off` turns it off. |
 | `t5m url [new]` | Your sandbox's own address, `https://<hash>.smartloop.ai` (see [Your address](#your-address)); `new` makes a new one. |
 | `t5m workspace [ls]` | Your workspaces: each its own sandbox, GPU box and address (see [Workspaces](#workspaces)). |
-| `t5m workspace new <name> [-d <text>] [--default]` | Make one, with an optional description. |
+| `t5m workspace new <name> [-d <text>] [--base-model <m>] [--embedding-model <file.gguf>] [--default]` | Make one, with an optional description and the models its sandbox uses (slp's default when left out). |
 | `t5m workspace use <name>` | Make it your default: t5m and Studio use it without `-w`. |
-| `t5m workspace edit <name> [--name <n>] [-d <text>]` | Rename it or change its description. |
+| `t5m workspace edit <name> [--name <n>] [-d <text>] [--base-model <m>] [--embedding-model <f>]` | Rename it, change its description, or its models (`default` for slp's own); a model change applies from its next sandbox. |
 | `t5m workspace rm <name> -y` | End its sandbox, delete its GPU box and disk, and take its address down. |
 | `-w <name>` | With `up`, `stop`, `down`, `status`, `url`, `share`, `open`, `connect` or the dashboard: that workspace instead of the default (also `TAPETUM_WORKSPACE`). |
 | `t5m logout` | Forget the sign-in on this machine. |
@@ -92,6 +92,11 @@ t5m up -w research          # its sandbox and box, beside the default's
 t5m workspace               # * marks the default
 t5m workspace use research  # the default from now on
 ```
+
+A workspace can name its base (decision) model and its embedding model
+(`--base-model`, `--embedding-model`). Its sandbox starts slp with them, on
+the GPU box and in the sandbox, and slp downloads either into
+`~/.smartloop/models` when it isn't already there.
 
 Without `-w`, a command is for your default workspace (the first is named
 `default`). In Docent, `/workspace` lists them and talks to the one you pick

@@ -30,8 +30,10 @@
 #                      no token, from any machine (`url new`: a new one)
 #   t5m workspace      your workspaces: each its own sandbox, GPU box and
 #                      https://<hash>.smartloop.ai, several running at once
-#                      (`workspace new <name> [-d <text>] [--default]`, `use <name>`
-#                      makes it the default, `edit <name> [--name <n>] [-d <text>]`,
+#                      (`workspace new <name> [-d <text>] [--base-model <m>]
+#                      [--embedding-model <file.gguf>] [--default]`, `use <name>`
+#                      makes it the default, `edit <name> [--name <n>] [-d <text>]
+#                      [--base-model <m>|default] [--embedding-model <f>|default]`,
 #                      `rm <name> -y`); Docent picks one with /workspace
 #   -w <name>          with up, stop, down, status, url, share, open, connect or
 #                      the dashboard: that workspace, not the default

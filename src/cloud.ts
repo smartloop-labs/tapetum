@@ -50,6 +50,10 @@ export interface Workspace {
   id: string;
   name: string;
   description: string | null;
+  /** The base (decision) model its sandbox uses; null for slp's default. */
+  base_model?: string | null;
+  /** The embedding GGUF's file name; null for slp's default. */
+  embedding_model?: string | null;
   default: boolean;
   url: string | null;
   url_ready: boolean;
@@ -142,6 +146,13 @@ function workspaceLine(w: Workspace, proxied: string | undefined): string {
   return `${w.default ? "*" : " "} ${w.name.padEnd(16)} ${state.padEnd(9)} ${(w.url ?? "-").padEnd(42)} ${marks ? `(${marks}) ` : ""}${w.description ?? ""}`.trimEnd();
 }
 
+const NEW_USAGE = "t5m workspace new <name> [-d <text>] [--base-model <m>] [--embedding-model <file.gguf>] [--default]";
+const EDIT_USAGE = "t5m workspace edit <name> [--name <n>] [-d <text>] [--base-model <m>|default] [--embedding-model <f>|default]";
+
+function modelsLine(w: Workspace): string {
+  return `${w.base_model ?? "default"}, embeddings ${w.embedding_model ?? "default"}`;
+}
+
 /** `t5m workspace ...`: list, make, choose the default, describe, remove. */
 async function workspaceCommand(args: string[]): Promise<void> {
   const [sub = "ls", ...rest] = args;
@@ -163,16 +174,27 @@ async function workspaceCommand(args: string[]): Promise<void> {
     case "list": {
       const list = await listWorkspaces();
       const proxied = load<Cloud>(CLOUD_FILE)?.workspace;
-      for (const w of list) console.log(workspaceLine(w, proxied));
+      for (const w of list) {
+        console.log(workspaceLine(w, proxied));
+        if (w.base_model || w.embedding_model) console.log(`    models: ${modelsLine(w)}`);
+      }
       return console.error("* the default (t5m and Studio use it without -w). Docent: /workspace picks one.");
     }
     case "new":
     case "create": {
       const description = flag(["-d", "--description"]);
+      const base_model = flag(["--base-model", "-m"]);
+      const embedding_model = flag(["--embedding-model", "-e"]);
       const makeDefault = has("--default");
       const [name] = rest;
-      if (!name) throw new Error("usage: t5m workspace new <name> [-d <description>] [--default]");
-      const r = await api<{ workspace: Workspace }>("POST", "/v1/workspaces", { name, description: description ?? null, default: makeDefault });
+      if (!name) throw new Error(`usage: ${NEW_USAGE}`);
+      const r = await api<{ workspace: Workspace }>("POST", "/v1/workspaces", {
+        name,
+        description: description ?? null,
+        base_model: base_model ?? null,
+        embedding_model: embedding_model ?? null,
+        default: makeDefault,
+      });
       console.log(workspaceLine(r.workspace, undefined));
       return console.error(`Made. Start it with: t5m up -w ${r.workspace.name}`);
     }
@@ -187,16 +209,26 @@ async function workspaceCommand(args: string[]): Promise<void> {
     case "rename":
     case "describe": {
       const description = flag(["-d", "--description"]);
+      const base_model = flag(["--base-model", "-m"]);
+      const embedding_model = flag(["--embedding-model", "-e"]);
       const newName = sub === "rename" ? rest[1] : flag(["--name"]);
       const [name] = rest;
-      if (!name || (description === undefined && !newName)) {
-        throw new Error("usage: t5m workspace edit <name> [--name <new name>] [-d <description>]");
+      if (!name || (description === undefined && base_model === undefined && embedding_model === undefined && !newName)) {
+        throw new Error(`usage: ${EDIT_USAGE}`);
       }
       const body: Record<string, unknown> = {};
       if (newName) body.name = newName;
       if (description !== undefined) body.description = description || null;
+      // "" (or "default") goes back to slp's own model.
+      const model = (v: string) => (v === "" || v === "default" ? null : v);
+      if (base_model !== undefined) body.base_model = model(base_model);
+      if (embedding_model !== undefined) body.embedding_model = model(embedding_model);
       const r = await api<{ workspace: Workspace }>("PATCH", wsPath(name), body);
-      return console.log(workspaceLine(r.workspace, load<Cloud>(CLOUD_FILE)?.workspace));
+      console.log(workspaceLine(r.workspace, load<Cloud>(CLOUD_FILE)?.workspace));
+      if (base_model !== undefined || embedding_model !== undefined) {
+        console.error(`Models: ${modelsLine(r.workspace)}. They apply from its next sandbox (t5m down -w ${r.workspace.name}, then up).`);
+      }
+      return;
     }
     case "rm":
     case "delete": {
@@ -214,7 +246,7 @@ async function workspaceCommand(args: string[]): Promise<void> {
       return console.log(`Workspace ${name} is being removed.`);
     }
     default:
-      throw new Error("usage: t5m workspace [ls | new <name> [-d <text>] [--default] | use <name> | edit <name> [--name <n>] [-d <text>] | rm <name> -y]");
+      throw new Error(`usage: t5m workspace [ls | ${NEW_USAGE.slice(14)} | use <name> | ${EDIT_USAGE.slice(14)} | rm <name> -y]`);
   }
 }
 
