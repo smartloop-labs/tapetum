@@ -290,12 +290,12 @@
 
   <header class="hero">
     <div>
-      <div class="label">t5m v0.5.7 <span class="beta">Beta</span></div>
+      <div class="label">t5m v0.5.8 <span class="beta">Beta</span></div>
       <h1>Your private<br><span class="l2"><em class="neo">neo</em> cloud, <span>in minutes.</span></span></h1>
       <p class="tagline"><b>Your own box.</b> <span>No model provider sees your data.</span></p>
       <p class="lede"><strong>t5m</strong> brings up a GPU box and an agent sandbox that are yours alone. Build on it with the OpenAI SDK, or code on it with <a class="u" href="https://smartloop.ai/docent/">Docent</a>, our agent, out of the box.</p>
       <div class="stats">
-        <div><b>GPU</b><span>A100, L4 or T4</span></div>
+        <div><b>GPU</b><span>L4, A100 or T4</span></div>
         <div><b>CPU</b><span>2 vCPU, always on</span></div>
         <div><b>Ready</b><span>OpenAI-compatible API</span></div>
       </div>
@@ -328,7 +328,7 @@
       <div><kbd>D</kbd><b>Download</b>onto the GPU box, not your laptop</div>
       <div><kbd>l</kbd><b>Logs</b>the agent and the model, live</div>
       <div><kbd>:share</kbd><b>Share</b>a public link to your agent's API</div>
-      <div><kbd>p</kbd><b>Plan</b>A100, L4 or T4 for the next up</div>
+      <div><kbd>p</kbd><b>Plan</b>L4, A100 or T4 for the next up</div>
       <div><kbd>u</kbd> <kbd>s</kbd><b>Up and stop</b>the stop keeps the disk</div>
       <div><kbd>t</kbd><b>Themes</b>GitHub Dark, Catppuccin, Jade, or your own</div>
       <div><kbd>?</kbd><b>Every key</b>and <kbd>q</kbd> to quit</div>
@@ -373,7 +373,7 @@ print(reply.choices[0].message.content)</pre>
         <div class="flink"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>HTTPS · your agent token</div>
         <div class="fnode sb"><div class="fhead"><i></i>Agent sandbox</div><div class="fbody">your agent · answers your token only</div></div>
         <div class="flink"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>SSH</div>
-        <div class="fnode gpu"><div class="fhead"><i></i>GPU box · A100</div><div class="fbody">Qwen4 35B, Gemma 4 12B · dedicated to you</div></div>
+        <div class="fnode gpu"><div class="fhead"><i></i>GPU box · L4</div><div class="fbody">Qwen4 35B, Gemma 4 12B · dedicated to you</div></div>
         <div class="ffoot"><span>Model providers</span><b>none</b></div>
       </div>
     </div>
@@ -382,7 +382,7 @@ print(reply.choices[0].message.content)</pre>
   <section id="models">
     <div class="label">Models</div>
     <h2>Large open models, on your box.</h2>
-    <p class="sub">Qwen4 35B-A3B is ready the moment your box is up. Pick another in <code>t5m</code> and press <kbd>D</kbd>, or use <code>/models</code> in Docent; they download onto the box, not your laptop. From the quick Gemma 4 12B to the 35B Qwen: heavy for most laptops, an easy fit for the A100.</p>
+    <p class="sub">Qwen4 35B-A3B is ready the moment your box is up. Pick another in <code>t5m</code> and press <kbd>D</kbd>, or use <code>/models</code> in Docent; they download onto the box, not your laptop. From the quick Gemma 4 12B to the 35B Qwen: heavy for most laptops, an easy fit for an A100 (<code>t5m up a100-ondemand</code>).</p>
     <div class="models"><table>
       <thead><tr><th>Model</th><th>From</th><th>Size</th><th>Context</th><th>Can</th><th>Good for</th></tr></thead>
       <tbody>
@@ -412,9 +412,9 @@ print(reply.choices[0].message.content)</pre>
       <div>
         <div class="label"><span class="dot gpu"></span>On demand</div>
         <h3>GPU box</h3>
-        <p>A dedicated A100 that runs the models while the agent writes your code. Pause it with the disk kept, or delete it when you're done.</p>
+        <p>A dedicated GPU that runs the models while the agent writes your code. Pause it with the disk kept, or delete it when you're done.</p>
         <ul class="spec">
-                    <li><span>GPU</span><b>A100 40 GB by default · L4, T4</b></li>
+                    <li><span>GPU</span><b>L4 24 GB by default · A100, T4</b></li>
           <li><span>Regions</span><b>US, Europe, Asia</b></li>
           <li><span>Models</span><b>Qwen4 35B pre-installed · Gemma 4 12B and more in <code>t5m</code></b></li>
           <li><span>Stop</span><b>disk kept, resumes with <code>t5m up</code></b></li>
@@ -467,11 +467,11 @@ print(reply.choices[0].message.content)</pre>
 
   <section id="cost">
     <div class="split rev">
-      <div class="panel bill" role="img" aria-label="One hour on the default on-demand A100: $4.44 for the GPU, no per-token charges, $4.44 in total. Stopped, it costs $0.03 an hour for the disk.">
-        <div class="bhead"><span>One hour · GPU</span><span>a100-ondemand</span></div>
-        <div class="brow"><span><i class="on"></i>Running</span><span>1 h × $4.44</span><b>$4.44</b></div>
+      <div class="panel bill" role="img" aria-label="One hour on the default on-demand L4: $0.88 for the GPU, no per-token charges, $0.88 in total. Stopped, it costs $0.03 an hour for the disk.">
+        <div class="bhead"><span>One hour · GPU</span><span>l4-ondemand</span></div>
+        <div class="brow"><span><i class="on"></i>Running</span><span>1 h × $0.88</span><b>$0.88</b></div>
         <div class="brow"><span><i class="tok"></i>Per-token charges</span><span>however many tokens</span><b>$0.00</b></div>
-        <div class="btotal"><span>Total</span><b>$4.44</b></div>
+        <div class="btotal"><span>Total</span><b>$0.88</b></div>
         <div class="bplans"><span>per hour</span><span>on demand, never Spot</span><span>stopped <b>$0.03</b></span></div>
       </div>
       <div>
@@ -482,8 +482,8 @@ print(reply.choices[0].message.content)</pre>
           <div class="prow" role="row"><span role="cell">Frontier model, typical blend</span><b role="cell">~$5.25 / 1M</b></div>
           <div class="prow" role="row"><span role="cell">Workhorse model</span><b role="cell">~$2 / 1M</b></div>
           <div class="prow" role="row"><span role="cell">Small model</span><b role="cell">~$0.24 / 1M</b></div>
-          <div class="prow you" role="row"><span role="cell">t5m, your own A100</span><b role="cell">$4.44 / hour, any number of tokens</b></div>
-          <p class="psrc">Per-token prices run from $0.01 to $40 per million. At a frontier blend, $4.44 buys about 850K tokens, about what a handful of long agent turns over a large repo read. Prices: <a href="https://aitokenprice.com/guides/ai-token-cost">aitokenprice.com</a>, December 2026.</p>
+          <div class="prow you" role="row"><span role="cell">t5m, your own L4</span><b role="cell">$0.88 / hour, any number of tokens</b></div>
+          <p class="psrc">Per-token prices run from $0.01 to $40 per million. At a frontier blend, $0.88 buys about 170K tokens, about what one long agent turn over a large repo reads. Prices: <a href="https://aitokenprice.com/guides/ai-token-cost">aitokenprice.com</a>, December 2026.</p>
         </div>
         <a class="more" href="https://github.com/smartloop-labs/tapetum#billing">How billing works <span aria-hidden="true">→</span></a>
       </div>
@@ -503,7 +503,7 @@ print(reply.choices[0].message.content)</pre>
         <li><span class="dom">Zoology</span> A mirror-like layer behind the retina in the eyes of cats and many other night animals. It reflects light back through the eye for a second pass, which is how a cat sees in near-darkness, and why its eyes shine green or gold when a light finds them at night. <span class="also">In full <i>tapetum lucidum</i>, "bright carpet".</span>
           <p class="ex">“The cat stayed in the shadows; only the tapetum gave it away.”</p>
         </li>
-        <li class="ours"><span class="dom">Computing</span> Your private neo cloud behind <code>docent</code> and your own apps: an A100 running large open models and an always-on agent sandbox that keep working while you're away. Out of sight, doing the heavy lifting.
+        <li class="ours"><span class="dom">Computing</span> Your private neo cloud behind <code>docent</code> and your own apps: a GPU running large open models and an always-on agent sandbox that keep working while you're away. Out of sight, doing the heavy lifting.
           <p class="ex">“I closed my laptop at six; by morning tapetum had the tests passing.”</p>
         </li>
       </ol>

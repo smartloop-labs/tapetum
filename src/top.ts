@@ -29,13 +29,13 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, readFileSync, unwatchFile, watchFile } from "node:fs";
 import { join } from "node:path";
-import { api, deviceLogin, getSandbox, healthy, newUrl, openSandbox, share, type DeviceCode } from "./cloud.js";
+import { api, DEFAULT_PLAN, deviceLogin, getSandbox, healthy, newUrl, openSandbox, share, type DeviceCode } from "./cloud.js";
 import { cellWidth, clean, newLines, readable, width } from "./loglines.js";
 import { frameDiff } from "./screen.js";
 import { splitKeys } from "./keys.js";
 import {
   agent, cancelDownload, columnWidths, completion, currentProject, describeModel, downloadModel, fetchModels,
-  filterRows, layoutRow, logMatchesModel, MODEL_COLUMNS, modelRow, modelState, needsDownload, parseCommand,
+  filterRows, layoutRow, logMatchesModel, MODEL_COLUMNS, modelRow, modelState, needsDownload, parseCommand, usd,
   type Command, type Model, type Project,
 } from "./models.js";
 import { chosenSkin, defaultSkin, listSkins, loadSkin, nextSkin, saveSkinChoice, type Color, type Role, type Skin } from "./skin.js";
@@ -242,11 +242,11 @@ const VERSION = (() => {
  */
 type Plan = { name: string; gpu: string; price: string; stopped: string; status: string };
 let plans: Plan[] = [
-  { name: "a100-ondemand", gpu: "A100 40 GB", price: "", stopped: "", status: "" },
   { name: "l4-ondemand", gpu: "L4 24 GB", price: "", stopped: "", status: "" },
+  { name: "a100-ondemand", gpu: "A100 40 GB", price: "", stopped: "", status: "" },
   { name: "t4-ondemand", gpu: "Tesla T4 16 GB", price: "", stopped: "", status: "" },
 ];
-let plan = process.env.TAPETUM_PLAN || "a100-ondemand";
+let plan = process.env.TAPETUM_PLAN || DEFAULT_PLAN;
 /** The highlighted row of the Plans view. */
 let planSel = 0;
 /** Plans that can't be created yet ("coming soon") can't be picked. */
@@ -254,13 +254,12 @@ const selectable = (p: Plan) => !/coming soon/i.test(p.status);
 
 async function loadPlans(): Promise<void> {
   try {
-    const r = await api<{ plans?: { id: string; label?: string; spot?: boolean; hourly_usd?: number; stopped_hourly_usd?: number; status?: string }[] }>("GET", "/v1/sandbox/plans");
-    const money = (v: unknown) => (typeof v === "number" ? `$${v.toFixed(2)}` : "");
+    const r = await api<{ plans?: { id: string; label?: string; spot?: boolean; hourly_usd?: string | number; stopped_hourly_usd?: string | number; status?: string }[] }>("GET", "/v1/sandbox/plans");
     const rows = (r.plans ?? []).filter((p) => !p.spot && !/TPU/i.test(p.label ?? "")).map((p) => ({
       name: p.id,
       gpu: (p.label ?? "").replace(/^1x NVIDIA /, "").split(",")[0],
-      price: money(p.hourly_usd),
-      stopped: money(p.stopped_hourly_usd),
+      price: usd(p.hourly_usd),
+      stopped: usd(p.stopped_hourly_usd),
       status: p.status === "available" ? "" : p.status === "elsewhere" ? "other regions" : (p.status ?? ""),
     }));
     if (rows.length) { plans = rows; render(); }

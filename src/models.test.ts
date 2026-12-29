@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   columnWidths, completion, describeModel, filterRows, joinModels, layoutRow, logMatchesModel,
-  access, modelRow, modelState, params, parseCommand, type Model,
+  access, modelRow, modelState, params, parseCommand, usd, type Model,
 } from "./models.js";
 
 const qwen: Model = {
@@ -95,4 +95,10 @@ test("server-sent events: complete ones parsed, keepalives skipped, the rest kep
   const { events, rest } = parseSse('event: progress\ndata: {"status":"downloading","percent":4.5}\n\n: keepalive\n\nevent: complete\ndata: {"status":"comp');
   assert.deepEqual(events, [{ event: "progress", data: { status: "downloading", percent: 4.5 } }]);
   assert.equal(rest, 'event: complete\ndata: {"status":"comp');
+});
+
+test("usd: prices as the API sends them, strings or numbers", () => {
+  assert.equal(usd("0.88"), "$0.88");
+  assert.equal(usd(4.44), "$4.44");
+  for (const none of ["", "soon", null, undefined]) assert.equal(usd(none), "");
 });

@@ -14,7 +14,7 @@
 #   t5m login          sign in with your smartloop account (a code, as Docent's /login)
 #   t5m up [plan]      start (or wake) your agent sandbox and GPU box (in the
 #                      dashboard in a terminal; TAPETUM_NO_TUI=1 for plain output), then plain
-#                      `docent` uses it; plan picks the GPU, on demand (a100-ondemand by default, e.g. l4-ondemand)
+#                      `docent` uses it; plan picks the GPU, on demand (l4-ondemand by default, e.g. a100-ondemand)
 #   t5m status         sandbox, GPU box and whether docent is connected
 #   t5m stop           pause the sandbox (the GPU box stops when idle); docent local again
 #   t5m down           end the sandbox and delete the GPU box and its disk
@@ -135,7 +135,7 @@ case "$cmd" in
   connect) cloud proxy --detach && install_shim ;;
   up)
     if [ -n "${1:-}" ]; then
-      [[ "$1" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "Usage: t5m up [plan]   (e.g. a100-ondemand, l4-ondemand)" >&2; exit 1; }
+      [[ "$1" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "Usage: t5m up [plan]   (e.g. l4-ondemand, a100-ondemand)" >&2; exit 1; }
       export TAPETUM_PLAN="$1"
     fi
     # In a terminal, up runs inside the dashboard (its steps above the logs);
