@@ -31,6 +31,8 @@ const AUTH_FILE = join(STATE, "auth.json");
 const CLOUD_FILE = join(STATE, "cloud.json");
 /** There while the sandbox is paused with `t5m stop`: the proxy leaves it paused. */
 const STOPPED_FILE = join(STATE, "stopped");
+/** The GPU plan when none is picked. Always sent: the API's own default is another. */
+export const DEFAULT_PLAN = "l4-ondemand";
 const PORT = Number(process.env.TAPETUM_AGENT_PORT ?? 38540);
 const CLIENT_ID = "tapetum";
 const DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code";
@@ -252,9 +254,9 @@ async function up(): Promise<void> {
   try {
     let cur = await getSandbox();
     if (!cur || cur.sandbox.status === "failed") {
-      const plan = process.env.TAPETUM_PLAN;
-      log.step(`Requesting your agent sandbox and ${plan ? `${plan.toUpperCase()} ` : ""}GPU box`);
-      await api("POST", "/v1/sandbox", plan ? { plan } : {});
+      const plan = process.env.TAPETUM_PLAN || DEFAULT_PLAN;
+      log.step(`Requesting your agent sandbox and ${plan.toUpperCase()} GPU box`);
+      await api("POST", "/v1/sandbox", { plan });
     } else if (cur.sandbox.status === "paused") {
       log.step("Waking your agent sandbox");
       await api("POST", "/v1/sandbox/resume", {});

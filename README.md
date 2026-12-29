@@ -44,7 +44,7 @@ without tapetum.
 
 ```sh
 t5m login        # sign in to smartloop (opens your browser, confirm the code)
-t5m up           # an on-demand A100 by default; or pick a plan: t5m up l4-ondemand
+t5m up           # an on-demand L4 by default; or pick a plan: t5m up a100-ondemand
 docent               # runs on the cloud agent
 t5m down         # delete the sandbox and the GPU box
 ```
@@ -158,7 +158,8 @@ kept disk. `t5m down` when you're done.
 
 ## Notes
 
-- **GPU:** an on-demand A100 by default. Pick another with `t5m up <plan>`.
+- **GPU:** an on-demand L4 (24 GB) by default. Pick another with `t5m up <plan>`,
+  e.g. `t5m up a100-ondemand` for 40 GB.
 - **On demand only:** the GPU box is never Spot, so Google can't reclaim it
   mid-run. A Spot plan's name (`a100`, `l4`) gets the same GPU on demand;
   GPUs sold only as Spot (H100, TPUs) aren't offered.

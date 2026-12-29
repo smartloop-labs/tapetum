@@ -346,3 +346,9 @@ export function completion(text: string): string {
   const hit = COMMANDS.find((c) => c.startsWith(t));
   return hit && hit !== t ? hit.slice(t.length) : "";
 }
+
+/** A price as "$0.88"; the API sends them as strings ("0.88"). Empty when there is none. */
+export function usd(v: unknown): string {
+  const n = typeof v === "string" && v.trim() ? Number(v) : v;
+  return typeof n === "number" && Number.isFinite(n) ? `$${n.toFixed(2)}` : "";
+}
